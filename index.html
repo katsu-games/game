@@ -68,6 +68,19 @@ h1{margin:0;font-size:clamp(20px,5.4vw,28px);line-height:1.1;font-weight:800;col
 .seg button[aria-pressed=true]{background:var(--wood);color:#fff}
 .seg.g4{flex-wrap:wrap;max-width:260px}.seg.g4 button{flex:1 1 calc(50% - 3px)}
 #code{font:inherit;font-size:28px;font-weight:800;text-align:center;letter-spacing:.15em;width:100%;max-width:200px;min-height:52px;border-radius:12px;border:2px solid var(--wood);background:#fff;color:var(--ink)}
+#ov .rule{text-align:left;width:100%;max-width:330px;display:flex;flex-direction:column;gap:6px}
+#ov .rule h3{margin:10px 0 0;font-size:16px;color:var(--wood)}
+#ov .rule p{font-size:14px;line-height:1.6;white-space:normal;color:var(--ink)}
+#ov .rule .note{font-size:12px;color:var(--sub)}
+.pcs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.pc{background:#fff;border-radius:10px;padding:6px 4px;border:1px solid var(--line);text-align:center}
+.pc b{display:block;font-size:14px}.pc small{display:block;font-size:11px;color:var(--sub);line-height:1.4}
+.mg{display:grid;grid-template-columns:repeat(5,20px);grid-auto-rows:20px;gap:1px;background:#b88a4c;padding:1px;margin:4px auto;width:max-content}
+.mg.w7{grid-template-columns:repeat(7,22px);grid-auto-rows:22px}
+.mg i{background:#f3dca8;font-style:normal;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;color:#2a1a08}
+.mg i.c{background:#e3b86a}.mg i.s{background:#9fd8b2}.mg i.x{background:#ffb3a8}.mg i.r{color:#c0141c}
+.mg i.d::after{content:'';width:9px;height:9px;border-radius:50%;background:#1f8a4c}
+.mg i.s::after{content:'';width:5px;height:5px;border-radius:50%;background:#1f8a4c}
 #qr{background:#fff;border-radius:12px;padding:8px;box-shadow:0 2px 0 var(--line);width:180px;height:180px}
 #url{font:inherit;font-size:13px;width:100%;max-width:260px;min-height:36px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:0 6px}
 #ov .tips p{font-size:13px;line-height:1.5;white-space:nowrap}
@@ -118,7 +131,7 @@ const D8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]],D4=[[1,0],[0,1]
 let game=GAMES.includes(ls('bg-game','rv'))?ls('bg-game','rv'):'rv',cpuCol=ls('bg-cpucol','1')==='2'?2:1;
 let hintI=-1,hintT=0,hsRule=['1','2','3'].includes(ls('bg-hsrule','1'))?+ls('bg-hsrule','1'):1;
 let hsCorner=ls('bg-hscorner','1')!=='0';
-const HSR=['','5枚取り','全部取り','3枚差'],HSTIP=['','先に5枚取った方の勝ち','相手の駒を全部取った方の勝ち','取った枚数で3枚差をつけたら勝ち'];
+const HSR=['','5枚取り','全部取り','3枚差'],HSTIP=['','先に5枚取った方の勝ち','相手の駒を残り1枚にした方の勝ち','取った枚数で3枚差をつけたら勝ち'];
 let G=null,g=40,side=320,oy=0,CH=320,pend=-1,anim=[],busy=false,cpuT=null,snd=ls('bg-snd','1')!=='0';
 
 /* ---- sound ---- */
@@ -147,6 +160,8 @@ function fiveAt(b,N,i){const p=b[i],x=i%N,y=(i/N)|0;
 /* ---- 将棋・はさみ将棋のルールとCPU ---- */
 /* 将棋の駒：値 = 持ち主×16 + 種類。種類 1歩 2香 3桂 4銀 5金 6角 7飛 8玉、成り駒は +8（9と 10杏 11圭 12全 14馬 15龍） */
 /* 指し手は整数：(元の位置<<8)|(行き先<<1)|成り。打つ手は元の位置を 80+種類 にする */
+/* 駒の動き方の説明（選んだときに表示） */
+const PDESC=['','前に1マス','前にどこまでも','前に2つ・横に1つの所へ跳ぶ（駒を飛びこえられる）','前3方向とななめ後ろに1マス','前3方向・横・真後ろに1マス','ななめにどこまでも','縦と横にどこまでも','まわり8方向に1マス','金と同じ動き','金と同じ動き','金と同じ動き','金と同じ動き','','ななめにどこまでも＋縦横に1マス','縦横にどこまでも＋ななめに1マス'];
 const KJ=['','歩','香','桂','銀','金','角','飛','玉','と','杏','圭','全','','馬','龍'];
 const VAL=[0,90,315,405,495,540,855,990,0,540,540,540,540,0,945,1395];
 const GOLD=[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[0,1]],DIAG=[[-1,-1],[1,-1],[-1,1],[1,1]],ORTH=[[0,-1],[0,1],[-1,0],[1,0]];
@@ -243,8 +258,8 @@ function mkHs(b,p,m){const f=m>>8,to=(m>>1)&127,o=3-p;b[to]=p;b[f]=0;const caps=
   for(const c of caps)b[c]=0;return caps}
 function unHs(b,p,m,caps){const f=m>>8,to=(m>>1)&127;b[f]=p;b[to]=0;for(const c of caps)b[c]=3-p}
 let HSRULE=1,HSC=true; /* HSC：隅取りあり */
-/* 勝ち方 1=5枚取り 2=全部取り 3=3枚差（取った枚数の差）。cp=自分の残り駒 co=相手の残り駒 */
-const hsWin=(cp,co,r)=>r===2?co===0:r===3?cp-co>=3:co<=4;
+/* 勝ち方 1=5枚取り 2=全部取り（残り1枚は取りきれないので、そこで勝ち） 3=3枚差（取った枚数の差）。cp=自分の残り駒 co=相手の残り駒 */
+const hsWin=(cp,co,r)=>r===2?co<=1:r===3?cp-co>=3:co<=4;
 function cntHs(b,p){let n=0;for(let i=0;i<81;i++)if(b[i]===p)n++;return n}
 function evalHs(b,p){const o=3-p;let s=0;
   for(let i=0;i<81;i++){const v=b[i];if(!v)continue;const x=i%9,y=(i/9)|0;let w=100;
@@ -296,7 +311,7 @@ function play(i,net){
     if(G.gm==='sg'){G.chk=inCheck(G.b,o);
       if(!G.leg.length){G.why='詰み';end(p)}else if(rep>=4){G.why='千日手';end(0)}else if(G.hist.length>=500){G.why='手数が長すぎるため';end(0)}
       else if(G.chk){toast('王手！');sfx('check')}}
-    else{const win=G.hr===2?G.cap[p]>=9:G.hr===3?G.cap[p]-G.cap[o]>=3:G.cap[p]>=5;if(win){G.why=HSR[G.hr];end(p)}else if(!G.leg.length){G.why='動かせる駒がない';end(p)}else if(rep>=4){G.why='千日手';end(0)}else if(G.hist.length>=(G.hr===2?400:300)){G.why='手数が長すぎるため';end(0)}
+    else{const win=G.hr===2?G.cap[p]>=8:G.hr===3?G.cap[p]-G.cap[o]>=3:G.cap[p]>=5;if(win){G.why=HSR[G.hr];end(p)}else if(!G.leg.length){G.why='動かせる駒がない';end(p)}else if(rep>=4){G.why='千日手';end(0)}else if(G.hist.length>=(G.hr===2?400:300)){G.why='手数が長すぎるため';end(0)}
       else if(took)toast(cn(p)+'が'+took+'枚取りました')}}
   else if(G.gm==='rv'){const f=flipsOf(G.b,N,i,p);if(!f.length)return false;
     G.hist.push(snap());G.b[i]=p;const t=performance.now();
@@ -482,15 +497,16 @@ function screen(k,msg){
   const gseg='<div class="seg g4">'+GAMES.map(x=>'<button data-k="g-'+x+'" aria-pressed="'+(game===x)+'">'+NAME[x]+'</button>').join('')+'</div>';
   const K=isK(game);
   const T={
-    title:'<h2>ボードゲーム集</h2>'+gseg+(game==='hs'?'<p>勝ち方</p><div class="seg">'+[1,2,3].map(r=>'<button data-k="hr'+r+'" aria-pressed="'+(hsRule===r)+'">'+HSR[r]+'</button>').join('')+'</div><p>隅取り</p><div class="seg"><button data-k="cn1" aria-pressed="'+hsCorner+'">あり</button><button data-k="cn0" aria-pressed="'+!hsCorner+'">なし</button></div>':'')+'<button class="b1" data-k="local">ふたりで遊ぶ</button><button class="b1" data-k="cpu">CPUと対戦</button><button class="b1" data-k="host">部屋をつくる</button><button class="b2" data-k="join">部屋に入る</button><div class="tips" id="tip"></div>',
+    title:'<h2>ボードゲーム集</h2>'+gseg+(game==='hs'?'<p>勝ち方</p><div class="seg">'+[1,2,3].map(r=>'<button data-k="hr'+r+'" aria-pressed="'+(hsRule===r)+'">'+HSR[r]+'</button>').join('')+'</div><p>隅取り</p><div class="seg"><button data-k="cn1" aria-pressed="'+hsCorner+'">あり</button><button data-k="cn0" aria-pressed="'+!hsCorner+'">なし</button></div>':'')+'<button class="b1" data-k="local">ふたりで遊ぶ</button><button class="b1" data-k="cpu">CPUと対戦</button><button class="b1" data-k="host">部屋をつくる</button><button class="b2" data-k="join">部屋に入る</button><button class="b2" data-k="rules">ルールを見る</button><div class="tips" id="tip"></div>',
     cpu:'<h2 id="m0"></h2><p>'+(K?'あなたの手番':'あなたの石')+'</p><div class="seg"><button data-k="c1" aria-pressed="'+(cpuCol===1)+'">'+(K?'先手':'黒（先手）')+'</button><button data-k="c2" aria-pressed="'+(cpuCol===2)+'">'+(K?'後手':'白（後手）')+'</button></div><p>CPUの強さ</p><button class="b1" data-k="lv0">よわい</button><button class="b1" data-k="lv1">ふつう</button><button class="b1" data-k="lv2">つよい</button><button class="b2" data-k="title">もどる</button>',
     'wait-host':'<h2>部屋をつくりました</h2><p id="m2"></p><div class="big" id="m1"></div><canvas id="qr" width="180" height="180" aria-label="招待のQRコード"></canvas><p id="qrt">相手のスマホのカメラで読み取ると、そのまま入れます</p><a class="bl" id="line" target="_blank" rel="noopener">LINEで招待する</a><button class="b2" data-k="copy">招待リンクをコピー</button><input id="url" readonly aria-label="招待リンク"><div class="tips"><p>相手は「部屋に入る」の一覧から入れます</p><p>この画面のまま待ってください</p></div><button class="b2" data-k="title">やめる</button>',
     mkroom:'<h2>部屋をつくる</h2><p>部屋の名前（空欄でもOK）</p><input id="rname" list="rnames" maxlength="10" autocomplete="off" placeholder="例：パパ"><datalist id="rnames"></datalist><button class="b1" data-k="mk">つくる</button><button class="b2" data-k="title">もどる</button>',
     join:'<h2>部屋に入る</h2><p>あいている部屋（タップで入る）</p><div class="rooms" id="rooms"></div><p id="m1">部屋番号で入る（6けた）</p><input id="code" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000"><button class="b1" data-k="go">入る</button><button class="b2" data-k="title">もどる</button>',
     connecting:'<h2>接続しています…</h2><button class="b2" data-k="title">やめる</button>',
     result:'<h2 id="m0"></h2><p id="m1"></p><button class="b1" data-k="again">もう一回</button><button class="b2" data-k="board">盤面を見る</button><button class="b2" data-k="title">メニューへ</button>',
-    quit:'<h2 id="m0"></h2><button class="b1" data-k="quit-yes" id="qy"></button><button class="b2" data-k="board">つづける</button>',
+    quit:'<h2 id="m0"></h2><button class="b1" data-k="quit-yes" id="qy"></button><button class="b2" data-k="board">つづける</button><button class="b2" data-k="rules">ルールを見る</button>',
     promo:'<h2>成りますか？</h2><button class="b1" data-k="pr1">成る</button><button class="b2" data-k="pr0">成らない</button><button class="b2" data-k="prc">選びなおす</button>',
+    rules:'<h2 id="m0"></h2><div class="rule" id="rl"></div><button class="b1" data-k="rback">もどる</button>',
     err:'<h2>おしらせ</h2><p id="m1"></p><button class="b1" data-k="title">メニューへ</button>'
   };
   ov.innerHTML=T[k];
@@ -502,6 +518,7 @@ function screen(k,msg){
   if(k==='join'){if(msg)m1.textContent=msg;$('code').value=room;renderRooms()}
   if(k==='mkroom'){$('rname').value=myName;const dl=$('rnames');let ns=[];try{ns=JSON.parse(ls('bg-names','[]'))}catch(e){}if(Array.isArray(ns))for(const n of ns.slice(0,8)){if(typeof n!=='string')continue;const o=document.createElement('option');o.value=n;dl.appendChild(o)}}
   if(k==='err')m1.textContent=msg||'';
+  if(k==='rules'){const gm=G?G.gm:game;m0.textContent=NAME[gm]+'のルール';$('rl').innerHTML=rulesHtml(gm);ov.scrollTop=0}
   if(k==='result'){const w=G.win;let t;
     if(w===0)t='引き分け';else if(G.mode==='local')t=cn(w)+'の勝ち！';else t=w===G.me?'あなたの勝ち！':'あなたの負け…';
     m0.textContent=t;
@@ -527,6 +544,8 @@ ov.addEventListener('click',e=>{
   else if(k==='go')join($('code').value.trim());
   else if(k==='title')toTitle();
   else if(k==='board')ov.hidden=true;
+  else if(k==='rules'){rulesFrom=G&&!G.over?'game':'title';screen('rules')}
+  else if(k==='rback'){if(rulesFrom==='game'&&G&&!G.over)ov.hidden=true;else screen('title')}
   else if(k==='pr1'||k==='pr0'){const want=+k[2],m=G&&G.pp?G.pp.find(x=>(x&1)===want):undefined;ov.hidden=true;if(G){G.pp=null;if(m!==undefined&&human())play(m);else{G.sel=-1;ui()}}}
   else if(k==='prc'){ov.hidden=true;if(G){G.pp=null;G.sel=-1;ui()}}
   else if(k==='copy'){const u=inviteUrl(),inp=$('url');const done=()=>{b.textContent='コピーしました'};
@@ -538,6 +557,37 @@ ov.addEventListener('click',e=>{
   else if(k==='quit-yes'){if(G&&G.mode==='net'&&!G.over){send({t:'resign'});G.why='投了';end(3-G.me)}else toTitle()}
 });
 ov.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='code')join(e.target.value.trim());if(e.key==='Enter'&&e.target.id==='rname')ov.querySelector('[data-k=mk]').click()});
+let rulesFrom='title';
+/* ルールページ：駒の動きの図（5×5、真ん中が駒） */
+function mvGrid(t){const st=STEPS[t]||[],sl=SLIDES[t]||[],cells=[];
+  for(let y=0;y<5;y++)for(let x=0;x<5;x++){const dx=x-2,dy=y-2;let c='';
+    if(!dx&&!dy)c='c';else if(st.some(d=>d[0]===dx&&d[1]===dy))c='d';
+    else if(sl.some(d=>{for(let k=1;k<=2;k++)if(d[0]*k===dx&&d[1]*k===dy)return true;return false}))c='s';
+    cells.push('<i class="'+c+(c==='c'&&t>8?' r':'')+'">'+(c==='c'?(t===8?'玉':KJ[t]):'')+'</i>')}
+  return '<div class="mg">'+cells.join('')+'</div>'}
+function rowGrid(rows){return '<div class="mg w7">'+rows.map(r=>r.padEnd(7,' ').slice(0,7)).join('').split('').map(ch=>ch==='歩'?'<i class="c">歩</i>':ch==='と'?'<i class="c r">と</i>':ch==='x'?'<i class="x">と</i>':ch==='*'?'<i class="d"></i>':'<i></i>').join('')+'</div>'}
+function rulesHtml(gm){
+  const P=(t,n)=>'<div class="pc"><b>'+n+'</b>'+mvGrid(t)+'<small>'+PDESC[t]+'</small></div>';
+  if(gm==='sg')return '<h3>勝ち負け</h3><p>相手の玉（王）を、どこにも逃げられないように追いつめたら勝ち。これを「詰み」といいます。</p>'+
+    '<h3>動かし方（このアプリ）</h3><p>①自分の駒をタップ<br>②緑のマスが行ける場所、赤いマスは相手の駒を取れる場所<br>③行き先をタップ</p><p class="note">選んだ駒の動き方は、盤の下の文字にも出ます。</p>'+
+    '<h3>駒の動き</h3><p class="note">●＝1マスだけ　うすい緑＝その方向にどこまでも（駒があると止まる）</p><div class="pcs">'+
+    P(1,'歩（ふ）')+P(2,'香（きょう）')+P(3,'桂（けい）')+P(4,'銀（ぎん）')+P(5,'金（きん）')+P(6,'角（かく）')+P(7,'飛（ひ）')+P(8,'玉・王（ぎょく・おう）')+'</div>'+
+    '<h3>成る（なる）</h3><p>相手の陣地（相手側の3段）に入る・その中で動く・出るときに「成る」ことができます。成ると駒が裏返って強くなります。</p><div class="pcs">'+
+    P(9,'と（歩が成る）')+P(14,'馬（角が成る）')+P(15,'龍（飛が成る）')+'<div class="pc"><b>杏・圭・全</b><small style="margin-top:8px">香・桂・銀が成ると、金と同じ動きになります</small></div></div>'+
+    '<p class="note">金と玉は成れません。行き場がなくなる場所（歩・香の一番奥、桂の奥2段）では自動で成ります。</p>'+
+    '<h3>持ち駒（もちごま）</h3><p>取った相手の駒は自分の駒になり、盤の下に並びます。自分の番に、空いているマスへ「打つ」ことができます（成った駒も、元の駒にもどります）。</p>'+
+    '<h3>してはいけない手（このアプリでは選べません）</h3><p>・二歩：同じ縦の列に、自分の歩を2枚置く<br>・行き場のない所に打つ：歩・香を一番奥、桂を奥2段に打つ<br>・打ち歩詰め：歩を打って詰ませる<br>・王手を放っておく手</p>'+
+    '<h3>引き分け</h3><p>同じ形が4回くり返されたら「千日手（せんにちて）」で引き分けです。</p>';
+  if(gm==='hs'){const cur=r=>hsRule===r?'（今の設定）':'';
+    return '<h3>勝ち負け</h3><p>相手の駒をはさんで取っていきます。勝ち方はメニューで選べます。</p><p>・5枚取り'+cur(1)+'：先に5枚取った方の勝ち<br>・全部取り'+cur(2)+'：相手の駒を残り1枚にした方の勝ち（1枚になると取りきれないため）<br>・3枚差'+cur(3)+'：取った枚数の差が3枚になったら勝ち</p><p class="note">相手が動かせる駒がなくなったときも勝ちです。</p>'+
+      '<h3>動かし方</h3><p>自分の駒をタップして、行き先をタップします。駒は縦か横に、何マスでも動けます（飛車と同じ）。ほかの駒は飛びこえられません。</p>'+
+      '<h3>取り方</h3><p>動かした駒と、もう1枚の自分の駒で、相手の駒を縦か横にはさむと取れます。</p>'+rowGrid(['       ','  歩x歩 ','       '])+
+      '<p>何枚つながっていても、両はしをはさめば全部取れます。</p>'+rowGrid(['       ',' 歩xxx歩','       '])+
+      '<p class="note">ななめにはさんでも取れません。自分から相手の駒のあいだに入ったときは、取られません。</p>'+
+      '<h3>隅取り（すみとり）'+(hsCorner?'：今は「あり」':'：今は「なし」')+'</h3><p>「あり」のときは、盤の四すみにいる相手の駒を、となりの2マスをふさいで取れます。</p>'+rowGrid(['x歩     ','歩      ','       '])+
+      '<h3>引き分け</h3><p>同じ形が4回くり返されたら引き分けです。</p>'}
+  if(gm==='rv')return '<h3>勝ち負け</h3><p>最後に、自分の色の石が多い方の勝ち。</p><h3>置き方</h3><p>相手の石を、自分の石ではさめる場所に置きます。はさんだ石は全部ひっくり返って自分の色になります（縦・横・ななめ）。</p><p class="note">置ける場所には点が出ます。置ける場所がないときはパスになります。</p>';
+  return '<h3>勝ち負け</h3><p>縦・横・ななめのどれかに、自分の石を5つ並べた方の勝ち。</p><h3>置き方</h3><p>置きたいマスをタップすると仮置きになります。もう一度タップするか「ここに置く」で決まります。</p>'}
 function idleDraw(){if(isK(game))drawK(initState(game),0);else drawEmpty(NN[game])}
 function idle(){G=null;size();idleDraw();ui()}
 function toTitle(){clearTimeout(cpuT);busy=false;hangup();screen('title');idle()}
@@ -560,6 +610,10 @@ function ui(){
   if(!G)m='';else if(G.over)m=G.win===0?'引き分け':(G.mode==='local'?cn(G.win)+'の勝ち':G.win===G.me?'あなたの勝ち':'あなたの負け');
   else if(busy)m='CPUが考えています…';else if(G.mode==='net'&&netDown)m='通信が切れています。再接続しています…';else if(G.mode==='net'&&away&&G.turn!==G.me)m='あいての通信が切れています。戻るのを待っています…';else if(G.mode==='net'&&G.turn!==G.me)m='あいての番です';
   else m=(G.mode==='local'?cn(G.turn)+'の番です':'あなたの番です（'+cn(G.turn)+'）');
+  if(G&&!G.over&&human()&&G.sel>=0&&isK(G.gm)){
+    if(G.gm==='hs')m='縦か横にどこまでも（駒は飛びこえられない）';
+    else if(G.sel>80)m='持ち駒の'+KJ[G.sel-80]+'：緑のマスに打てます';
+    else{const v=G.b[G.sel],t=v&15;m=pieceTxt('sg',v)+'：'+PDESC[t]}}
   if(G&&!G.over&&G.gm==='sg'&&G.chk)m='王手！ '+m;
   if(G&&!G.over&&G.mode==='net'&&away&&G.turn===G.me)m+='（あいては通信待ち）';
   $('msg').textContent=m;
@@ -619,9 +673,10 @@ function drawK(S,now){
   for(let i=0;i<81;i++){const v=S.b[i],[x,y]=pos(i),a=am.get(i);
     if(!v){if(a)koma(x+g/2,y+g/2,g*.9,pieceTxt(S.gm,a.p),a.p===vs,a.p===2,1-(now-a.t)/500);continue}
     const o=S.gm==='sg'?v>>4:v;koma(x+g/2,y+g/2,g*.9,pieceTxt(S.gm,v),o===vs,S.gm==='sg'?(v&15)>8:v===2)}
-  if(myTurn&&S.sel>=0){ctx.fillStyle='#1f8a4cb0';const seen=new Set();
+  if(myTurn&&S.sel>=0){const seen=new Set();
     for(const m of S.leg){if((m>>8)!==S.sel)continue;const to=(m>>1)&127;if(seen.has(to))continue;seen.add(to);const [x,y]=pos(to);
-      ctx.beginPath();ctx.arc(x+g/2,y+g/2,S.b[to]?g*.42:g*.15,0,7);if(S.b[to]){ctx.strokeStyle='#1f8a4cd0';ctx.lineWidth=Math.max(2.5,g*.08);ctx.stroke()}else ctx.fill()}}
+      if(S.b[to]){ctx.fillStyle='#ff4d3d55';ctx.fillRect(x+1,y+1,g-2,g-2);ctx.strokeStyle='#e0301e';ctx.lineWidth=Math.max(2.5,g*.08);ctx.strokeRect(x+2,y+2,g-4,g-4)}
+      else{ctx.fillStyle='#2ecc7144';ctx.fillRect(x+1,y+1,g-2,g-2);ctx.beginPath();ctx.arc(x+g/2,y+g/2,g*.17,0,7);ctx.fillStyle='#1f8a4c';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}}}
   if(live&&hintI>=0&&human()){const ph=(now-hintT)/1000,f=hintI>>8,to=(hintI>>1)&127,rr=g*(.4+.06*Math.sin(ph*6));
     const ring=(x,y)=>{ctx.strokeStyle='#ffcf3f';ctx.lineWidth=Math.max(3,g*.1);ctx.beginPath();ctx.arc(x,y,rr,0,7);ctx.stroke();ctx.strokeStyle='#ff8a00';ctx.lineWidth=Math.max(1.5,g*.04);ctx.beginPath();ctx.arc(x,y,rr+g*.07,0,7);ctx.stroke()};
     {const [x,y]=pos(to);ring(x+g/2,y+g/2)}if(f<81){const [x,y]=pos(f);ring(x+g/2,y+g/2)}}
