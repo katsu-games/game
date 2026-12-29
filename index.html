@@ -72,7 +72,7 @@ h1{margin:0;font-size:clamp(20px,5.4vw,28px);line-height:1.1;font-weight:800;col
 body.jl #bar{display:none}
 .jls{display:flex;flex-direction:column;gap:6px;width:100%;max-width:300px}.jlr{display:flex;align-items:center;gap:8px}.jld{width:18px;height:18px;border-radius:50%;flex:none}
 .jlr input{flex:1;min-width:0;font:inherit;font-size:16px;min-height:42px;border-radius:10px;border:2px solid var(--line);padding:0 8px;background:#fff;color:var(--ink)}
-.jln{flex:1;font-size:14px;font-weight:800;text-align:left}
+.jln{flex:1;font-size:14px;font-weight:800;text-align:left}.jwinfo{font-size:12px;color:var(--sub);max-width:320px;line-height:1.5}.jtag{font-size:12px;font-weight:800;padding:3px 8px;border-radius:999px;background:#e8efe9;color:var(--sub);flex:none}.jtag.ok{background:var(--grn);color:#fff}.jtag.wt{background:#f3e2c2;color:#7a5520}
 .jlt{min-width:70px;min-height:42px;border-radius:10px;border:2px solid var(--wood);background:#fff;color:var(--wood);font:inherit;font-weight:800}.jlt.on{background:var(--wood);color:#fff}
 #code{font:inherit;font-size:28px;font-weight:800;text-align:center;letter-spacing:.15em;width:100%;max-width:200px;min-height:52px;border-radius:12px;border:2px solid var(--wood);background:#fff;color:var(--ink)}
 #ov .rule{text-align:left;width:100%;max-width:330px;display:flex;flex-direction:column;gap:6px}
@@ -152,7 +152,7 @@ header{padding:12px 0 10px} h1{letter-spacing:.035em;color:#25473b;font-size:cla
 .b1{background:linear-gradient(135deg,#216d52,#145440);color:white;border:1px solid #164c3b}
 .b2{background:#fff;color:#315849;border:1px solid #aebfb1}
 .b1:hover{filter:brightness(1.07)} .b2:hover{background:#f0f5ed}
-.seg{max-width:310px}
+.seg{max-width:310px}.seg.nseg{max-width:330px;gap:4px}.seg.nseg button{min-width:0;padding:0 2px}
 .seg button{border:1px solid #b9c9bb;color:#36584a;background:#fff;border-radius:10px}
 .seg button[aria-pressed=true]{background:#e3f1e6;color:#18583e;border-color:#1c8058;box-shadow:inset 0 0 0 1px #1c8058}
 #pad{margin:10px auto 11px;gap:8px}
@@ -696,8 +696,8 @@ PG.mc={name:'マンカラ',cn:['','先手','後手'],ic:['','st c1','st c2'],
     '<h3>終わり</h3><p>どちらかの側の穴が全部空になったら終わり。残っている石は、それぞれの側の人のゴールに入ります。</p>'+
     '<p class="note">このアプリは「カラハ」というルールです。石の数はメニューで3〜5個から選べます。</p>'}};
 
-/* ---------- 人生すごろく（2〜4人・毎回マスの並びが変わる） ---------- */
-const JCOL=['','#2f7de1','#e0483d','#1fa45a','#e6a100'];
+/* ---------- 人生すごろく（2〜8人・毎回マスの並びが変わる） ---------- */
+const JCOL=['','#2f7de1','#e0483d','#1fa45a','#e6a100','#8b5cf6','#e5559b','#14a5b8','#8a6136'];
 const JGOOD=[['おこづかいをもらった',5],['懸賞に当たった',20],['フリマで売れた',8],['ボーナスが出た',25],['落とし物を届けてお礼',6],['大会で優勝した',20],['畑の野菜が大豊作',12],['描いた絵が売れた',15],['親せきからお祝い',10]];
 const JBAD=[['スマホの画面がわれた',-8],['急な雨でかさを買った',-2],['自転車がパンク',-4],['かぜで病院へ',-6],['おみやげを買いすぎた',-12],['家の屋根を修理',-18],['うっかり落とし物',-5],['車の修理',-20],['ゲームに課金しすぎた',-10]];
 const JBIG=[['新しい商売が大当たり',60],['株で大もうけ',45],['宝さがしで金貨を発見',50],['山登りで大けが…入院',-35],['投資で大失敗',-50],['ボートがこわれた',-30]];
@@ -746,7 +746,7 @@ function jlLand(s,p,info){const pl=s.pl[p],q=jlSq(s,pl.seg,pl.idx,pl.lane);info.
     case 'tax':{const v=pl.money>0?Math.ceil(pl.money/10):0;pl.money-=v;info.log.push('税金 −'+fmtYen(v));break}
     case 'again':info.again=true;info.log.push('もう一度ルーレット！');break;
     case 'rest':pl.rest=1;info.log.push('1回休み');break;
-    case 'goal':{pl.done=true;s.fin.push(p);const bonus=[0,50,30,15,5][s.fin.length]||0;pl.money+=bonus;info.log.push(s.fin.length+'番目にゴール！ +'+fmtYen(bonus));
+    case 'goal':{pl.done=true;s.fin.push(p);const bonus=[0,50,30,15,5,4,3,2,1][s.fin.length]||0;pl.money+=bonus;info.log.push(s.fin.length+'番目にゴール！ +'+fmtYen(bonus));
       if(pl.house){const v=pl.house===1?jri(s,35,60):jri(s,60,200);pl.money+=v;info.log.push('家を売った +'+fmtYen(v))}
       if(pl.pet||pl.kids){const v=(pl.pet+pl.kids)*10;pl.money+=v;info.log.push('家族とペットの思い出 +'+fmtYen(v))}break}
   }}
@@ -765,7 +765,7 @@ const LIFE_PALETTE={
 };
 const LIFE_CACHE=new WeakMap();
 const lifeClamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-let lifeView=ls('bg-jl-view',typeof innerWidth==='number'&&Math.min(innerWidth,innerHeight)<400&&Math.max(innerWidth,innerHeight)<760?'focus':'full')==='focus'?'focus':'full';
+let lifeView=ls('bg-jl-view2','focus')==='full'?'full':'focus';
 function lifeGrad(c,x,y,x2,y2,stops){const z=c.createLinearGradient(x,y,x2,y2);for(const [t,col] of stops)z.addColorStop(t,col);return z}
 function lifeRound(c,x,y,w,h,r,fill,stroke=null,lw=1){c.beginPath();c.roundRect(x,y,Math.max(0,w),Math.max(0,h),Math.min(r,Math.max(0,w/2),Math.max(0,h/2)));if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke()}}
 function lifePoly(c,points,fill,stroke=null,lw=1){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke()}}
@@ -911,6 +911,45 @@ function lifeTile(c,n){
     lifeIcon(c,type,x,yy+30,45);lifeText(c,LIFE_LABEL[type]||'イベント',x,yy+54,12,p[3],900,'center',w-9)
   }
 }
+
+/* コースのエリア（6つ）ごとの景色。マスの外のすき間とふちに描く */
+const LIFE_ZONES=[
+ {name:'はじまりの町',sky:['#cfe9c4','#a9d39b'],deco:'town'},
+ {name:'まなびの森',sky:['#7fbf7a','#4f9a64'],deco:'forest'},
+ {name:'分かれ道の谷',sky:['#c9df8f','#9ac06c'],sky2:['#e7b77a','#c98a52'],deco:'valley'},
+ {name:'にぎやかな街',sky:['#a9b7c9','#7f93ad'],deco:'city'},
+ {name:'海辺のみち',sky:['#f3e0a8','#e7c983'],sky2:['#7fc6d8','#4e9db8'],deco:'sea'},
+ {name:'ゴールの丘',sky:['#f6c28f','#e88f7a'],deco:'goal'}];
+function lifeZoneRows(S){const T=PG.jl.tiles(S.st),z=[];S.st.segs.forEach((sg,si)=>{let a=99,b=-1;for(const k in T){if(+k.split(',')[0]===si){a=Math.min(a,T[k][1]);b=Math.max(b,T[k][1])}}z.push([a,b])});return z}
+function lifeHouse(c,x,y,k,roof){lifeShadow(c,x,y+8*k,14*k,5*k,.3);lifeRound(c,x-10*k,y-6*k,20*k,14*k,2,'#fbf3df','#8a6a48',.8);lifePoly(c,[[x-13*k,y-5*k],[x,y-16*k],[x+13*k,y-5*k]],roof,'#5c3d2a',.8);lifeRound(c,x-3*k,y+1*k,6*k,7*k,1,'#8a5a36')}
+function lifeBuilding(c,x,y,w,h,col){lifeShadow(c,x+w/2,y+h,w*.6,4,.3);lifeRound(c,x,y,w,h,2,col,'#3d4b5c',.8);c.fillStyle='#fff3b8';for(let yy=y+4;yy<y+h-5;yy+=7)for(let xx=x+3;xx<x+w-4;xx+=6)if(((xx*7+yy*3)|0)%5)c.fillRect(xx,yy,3,3)}
+function lifeFlower(c,x,y,col){for(let i=0;i<5;i++){const a=i*1.2566;lifeEllipse(c,x+Math.cos(a)*2.6,y+Math.sin(a)*2.6,2,2,col)}lifeEllipse(c,x,y,1.6,1.6,'#ffe37a')}
+function lifeRock(c,x,y,k){lifePoly(c,[[x-9*k,y+5*k],[x-6*k,y-4*k],[x+1*k,y-8*k],[x+8*k,y-2*k],[x+9*k,y+5*k]],lifeGrad(c,x,y-8*k,x,y+5*k,[[0,'#d7b48a'],[1,'#8f6a48']]),'#6b4e36',.7)}
+function lifeWaves(c,x,y,w){c.strokeStyle='#ffffffaa';c.lineWidth=1.6;c.beginPath();for(let i=0;i<w;i+=12){c.moveTo(x+i,y);c.quadraticCurveTo(x+i+3,y-3,x+i+6,y);c.quadraticCurveTo(x+i+9,y+3,x+i+12,y)}c.stroke()}
+function lifeFlag(c,x,y,col){c.strokeStyle='#5a4329';c.lineWidth=1.5;c.beginPath();c.moveTo(x,y+12);c.lineTo(x,y-12);c.stroke();lifePoly(c,[[x,y-12],[x+12,y-8],[x,y-4]],col)}
+function lifeZones(c,S,data){const zr=lifeZoneRows(S),rand=rng32(7741),top=r=>60+r*85-43,bot=r=>60+r*85+42;
+  zr.forEach(([a,b],si)=>{const Z=LIFE_ZONES[si]||LIFE_ZONES[0];if(b<0)return;
+    const y0=si===0?18:top(a),y1=si===zr.length-1?LIFE_H-18:bot(b);
+    const band=(ya,yb,col)=>{c.fillStyle=lifeGrad(c,0,ya,0,yb,[[0,col[0]],[1,col[1]]]);c.fillRect(19,ya,LIFE_W-38,yb-ya)};
+    if(Z.sky2&&b>a){band(y0,top(b),Z.sky);band(top(b),y1,Z.sky2)}else band(y0,y1,Z.sky);
+    /* ふち（左右）とマスのすき間の飾り */
+    for(let r=a;r<=b;r++){const y=60+r*85,lane=r-a;
+      const sh=(9-r)*3.5;for(const x of [Math.round((19+21.5+sh)/2)+4,Math.round((704.5+sh+741)/2)-2]){const d=Z.deco;
+        if(d==='town')lifeHouse(c,x,y-12,.95,['#d9634f','#4f7fd1','#e0a53a'][(r+x)%3]),lifeTree(c,x,y+26,.32);
+        else if(d==='forest'){lifeTree(c,x,y-16,.46);lifeTree(c,x+(x<99?6:-6),y+22,.4)}
+        else if(d==='valley'){if(lane===0){lifeFlower(c,x-6,y-20,'#f28db2');lifeFlower(c,x+6,y-6,'#fff');lifeFlower(c,x-4,y+12,'#f9d64a');lifeTree(c,x,y+30,.3)}else{lifeRock(c,x,y-14,1.1);lifeRock(c,x+5,y+18,.8)}}
+        else if(d==='city'){lifeBuilding(c,x-12,y-36,11,40,'#5d7393');lifeBuilding(c,x+1,y-22,12,30,'#8292ad');lifeBuilding(c,x-8,y+14,16,22,'#6b7f9e')}
+        else if(d==='sea'){if(lane===0){lifeEllipse(c,x,y-14,10,4,'#f7ebc3');lifePoly(c,[[x-6,y+4],[x+8,y+4],[x+1,y-12]],'#e76f51');lifeRound(c,x,y-12,1.5,18,1,'#7a5a3a')}else{lifeWaves(c,x-14,y-20,28);lifeWaves(c,x-14,y,28);lifeWaves(c,x-14,y+20,28)}}
+        else if(d==='goal'){lifeFlag(c,x-6,y-16,['#e0483d','#2f7de1','#f2c94c','#1fa45a'][r%4]);lifeFlag(c,x+5,y+12,['#8b5cf6','#e5559b','#14a5b8','#e6a100'][(r+1)%4])}}
+      /* マスの左右・上のすき間：小さな飾り */
+      const spots=[];for(let g=0;g<5;g++){const gx=68+sh+g*118+59;spots.push([gx,y-22],[gx,y+24])}if(r>0)for(let i=0;i<6;i++)spots.push([60+rand()*(LIFE_W-120),y-39]);
+      spots.forEach(([x,yy],i)=>{const d=Z.deco;
+        if(d==='forest'||d==='town')lifeFlower(c,x,yy,['#fff','#f9d64a','#f28db2'][i%3]);
+        else if(d==='valley')lane===0?lifeFlower(c,x,yy,['#f28db2','#fff','#f9d64a'][i%3]):lifeRock(c,x,yy,.45);
+        else if(d==='city'){c.fillStyle='#ffffff55';c.fillRect(x,yy-1,8,2)}
+        else if(d==='sea')lane===0?lifeEllipse(c,x,yy,2.4,1.4,'#fff7dd'):lifeWaves(c,x-8,yy,16);
+        else if(d==='goal'){c.fillStyle=['#e0483d','#2f7de1','#f2c94c','#1fa45a','#8b5cf6'][i%5];c.fillRect(x-2,yy-2,4,4)}})}
+  })}
 function lifeBuildBoard(S){
   const data=lifeNodes(S);if(data.canvas)return data;
   const cv=document.createElement('canvas');cv.width=LIFE_W*2;cv.height=LIFE_H*2;const c=cv.getContext('2d');c.scale(2,2);
@@ -919,15 +958,9 @@ function lifeBuildBoard(S){
   lifeRound(c,7,6,LIFE_W-14,LIFE_H-12,22,lifeGrad(c,0,0,LIFE_W,LIFE_H,[[0,'#947052'],[.3,'#64452e'],[.65,'#9c7951'],[1,'#4b382a']]),'#bc9869',1.5);
   lifeRound(c,12,11,LIFE_W-24,LIFE_H-22,19,'#c8a16b','#e5c58b',1);
   lifeRound(c,17,16,LIFE_W-34,LIFE_H-32,16,lifeGrad(c,18,20,LIFE_W,LIFE_H,[[0,'#93b989'],[.28,'#719f82'],[.6,'#4f907e'],[1,'#386d64']]),'#254b45',2);
-  // texture: softly stippled grass, without external resources.
-  const rand=rng32(20126);
   c.save();c.beginPath();c.roundRect(19,18,LIFE_W-38,LIFE_H-36,14);c.clip();
-  for(let j=0;j<2300;j++){const a=rand()*LIFE_W,b=rand()*LIFE_H;c.fillStyle=rand()>.45?'#f3e4af13':'#173c3013';c.fillRect(a,b,rand()*2.6+.6,rand()*2.4+.6)}
-  // small ponds and decorative trees are intentionally in margins or gaps, not on playable squares.
-  for(const [x,y,rx,ry] of [[735,141,22,52],[26,360,18,61],[735,592,20,54],[30,831,17,25]]){
-    lifeEllipse(c,x,y,rx+3,ry+3,'#c6c69a');lifeEllipse(c,x,y,rx,ry,lifeGrad(c,x-rx,y-ry,x+rx,y+ry,[[0,'#8dc7c9'],[1,'#397d8c']]),'#4e8d8b');c.strokeStyle='#c4e9e133';c.lineWidth=2;for(let i=0;i<3;i++){c.beginPath();c.moveTo(x-rx*.45,y-ry*.4+i*ry*.35);c.quadraticCurveTo(x,y-ry*.4+i*ry*.35-4,x+rx*.5,y-ry*.4+i*ry*.35);c.stroke()}
-  }
-  for(let r=0;r<10;r++){lifeTree(c,r%2?23:739,37+r*85,.49);if(r!==0&&r!==9)lifeTree(c,r%2?740:23,71+r*85,.34)}
+  lifeZones(c,S,data);
+  {const rand=rng32(20126);for(let j=0;j<1600;j++){const a=rand()*LIFE_W,b=rand()*LIFE_H;c.fillStyle=rand()>.45?'#ffffff12':'#173c3012';c.fillRect(a,b,rand()*2.4+.6,rand()*2.2+.6)}}
   // route network and branch connectors: brass/cream colored roads, grouped by safety vs adventure.
   for(const [a,b] of data.edges){c.lineCap='round';c.lineJoin='round';lifePath(c,a,b);c.strokeStyle='#24453d99';c.lineWidth=21;c.stroke();lifePath(c,a,b);c.strokeStyle='#a68a57';c.lineWidth=16;c.stroke();lifePath(c,a,b);c.strokeStyle='#eddbaf';c.lineWidth=11;c.stroke()}
   for(const [a,b] of data.edges){if(a.row===b.row){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dir=Math.sign(b.x-a.x);lifePoly(c,[[mx-dir*3,my-4],[mx+dir*4,my],[mx-dir*3,my+4]],'#705a36')}}
@@ -950,7 +983,7 @@ function lifeActorPosition(S,data,k,now){
   }
   const n=lifeNode(data,s,pl.seg,pl.idx,pl.lane);return {x:n.x,y:n.y,node:n}
 }
-function lifeLayout(S){const n=S.st.n;const hud=(n>2?104:55),footer=52;return {x:3,y:hud,w:side-6,h:Math.max(80,CH-hud-footer-3),hud,footer}}
+function lifeLayout(S){const n=S.st.n;const hud=n>4?90:(n>2?104:55),footer=52;return {x:3,y:hud,w:side-6,h:Math.max(80,CH-hud-footer-3),hud,footer}}
 function lifeCamera(S,data,now,L){
   const a=S.jla,anim=a&&now-a.t0<jlAnimDur(S),k=anim?a.p:S.turn,target=lifeActorPosition(S,data,k,now),base=Math.min(L.w/LIFE_W,L.h/LIFE_H);
   const z=lifeView==='focus'?Math.max(base*1.7,Math.min(L.w/370,L.h/400)):base;
@@ -959,10 +992,13 @@ function lifeCamera(S,data,now,L){
   return {z,tx,ty,L}
 }
 function lifeHud(c,S,L,now){
-  const s=S.st,rows=Math.ceil(s.n/2),rowH=48,w=(side-12)/2;
+  const s=S.st,many=s.n>4,cols=many?4:2,rowH=many?42:48,w=(side-4-cols*4)/cols;
   for(let k=1;k<=s.n;k++){
     const pl=s.pl[k],a=S.jla,elapsed=a?now-a.t0:Infinity,acting=a&&elapsed<jlAnimDur(S)?a.p:S.turn,active=k===acting&&!S.over,money=a&&elapsed<jlAnimDur(S)-780&&Array.isArray(a.beforeMoney)?a.beforeMoney[k]:pl.money;
-    const x=4+(k-1)%2*(w+4),y=4+Math.floor((k-1)/2)*(rowH+2),col=JCOL[k];
+    const x=4+(k-1)%cols*(w+4),y=4+Math.floor((k-1)/cols)*(rowH+2),col=JCOL[k];
+    if(many){lifeRound(c,x,y+1,w,rowH-1,8,'#0d2528');lifeRound(c,x,y,w,rowH-3,8,lifeGrad(c,x,y,x+w,y+rowH,[[0,active?'#365c53':'#29443f'],[1,'#173433']]),active?'#e8c47d':'#58766a',active?1.5:.8);lifeRound(c,x+4,y+6,3,rowH-15,2,col);
+      lifeText(c,k+' '+pl.name,x+11,y+11,9,active?'#fff1c4':'#dde7da',800,'left',w-14);lifeText(c,fmtYen(money),x+11,y+26,12,money<0?'#ffb2a8':'#faf0d4',900,'left',w-14);
+      if(rowH>40)lifeText(c,pl.done?'完走':pl.cpu?(pl.ac?'通信待ち':'CPU'):pl.job?pl.job[0]:'',x+w-5,y+rowH-10,7,'#b8d1c4',700,'right',w-12);continue}
     lifeRound(c,x,y+1,w,rowH-1,9,'#0d2528');
     lifeRound(c,x,y,w,rowH-3,9,lifeGrad(c,x,y,x+w,y+rowH,[[0,active?'#365c53':'#29443f'],[1,'#173433']]),active?'#e8c47d':'#58766a',active?1.5:.8);
     lifeRound(c,x+5,y+7,4,rowH-17,2,col);
@@ -1030,14 +1066,15 @@ function lifeDraw(S,now){
   const positions=[];for(let k=1;k<=S.st.n;k++){const a=lifeActorPosition(S,data,k,now);positions.push({k,...a})}
   // Offset vehicles within a shared tile, keeping step and label visible. Sort by depth.
   for(const a of positions){const others=positions.filter(b=>b.node.key===a.node.key);
-    if(others.length>1){const i=others.findIndex(b=>b.k===a.k);a.x+=(i%2?1:-1)*19;a.y+=(Math.floor(i/2)?1:-1)*9}}
+    if(others.length>4){const i=others.findIndex(b=>b.k===a.k);a.x+=(i%4-1.5)*20;a.y+=(Math.floor(i/4)?1:-1)*10}else if(others.length>1){const i=others.findIndex(b=>b.k===a.k);a.x+=(i%2?1:-1)*19;a.y+=(Math.floor(i/2)?1:-1)*9}}
   positions.sort((a,b)=>a.y-b.y);
   const an=S.jla,anim=an&&now-an.t0<jlAnimDur(S),active=anim?an.p:S.turn;
   for(const a of positions){if(a.k===active&&!S.over){lifeRound(c,a.node.x-LIFE_TILE_W/2-2,a.node.y-LIFE_TILE_H/2-2,LIFE_TILE_W+4,LIFE_TILE_H+10,11,null,'#f7e3a0',2.4)}
-    lifeCar(c,a.x,a.y+4,a.k,positions.filter(p=>p.node.key===a.node.key).length>1?.7:.87,a.k===active&&!S.over)}
+    {const sh=positions.filter(p=>p.node.key===a.node.key).length;lifeCar(c,a.x,a.y+4,a.k,sh>4?.5:sh>1?.7:.87,a.k===active&&!S.over)}}
   if(an&&an.delta&&anim&&now-an.t0>jlAnimDur(S)-780){
     const a=positions.find(v=>v.k===an.p);if(a){const df=an.delta,f=lifeClamp((jlAnimDur(S)-(now-an.t0))/780,0,1);c.globalAlpha=Math.min(1,f*3);lifeRound(c,a.x-36,a.y-41-(1-f)*12,72,23,7,df>0?'#225c47':'#833d36','#f4d28a',1);lifeText(c,(df>0?'+':'−')+Math.abs(df)+'万円',a.x,a.y-29-(1-f)*12,13,'#fff4db',900);c.globalAlpha=1}}
   c.restore();
+  if(lifeView==='focus'){const k=anim?an.p:S.turn,pl=S.st.pl[k],Z=LIFE_ZONES[pl.seg]||LIFE_ZONES[0],txt='📍 '+Z.name;c.font='800 12px sans-serif';const tw=Math.min(L.w-20,c.measureText(txt).width+22);lifeRound(c,L.x+8,L.y+8,tw,24,12,'#10302dcc','#e8c47d',1);lifeText(c,txt,L.x+8+tw/2,L.y+20,12,'#fff3cf',800,'center',tw-8)}
   lifeRound(c,L.x,L.y,L.w,L.h,8,null,'#a78652',1);
   lifeFooter(c,S,L,now);lifeArrival(c,S,now,L);lifeWheel(c,S,now,L)
 }
@@ -1050,7 +1087,7 @@ function lifeTap(S,px,py){
 }
 
 PG.jl={name:'人生すごろく',multi:true,cn:['','1','2','3','4'],ic:['','st c1','st c2'],
-  tips:['ルーレットで進んで、お金をふやそう','毎回マスの並びがかわる・2〜4人'],
+  tips:['ルーレットで進んで、お金をふやそう','毎回マスの並びがかわる・2〜8人・ネット対戦もOK'],
   init(o){const seats=(o&&o.seats)||jlSeats||[{name:'あなた',cpu:false},{name:'CPU',cpu:true}];const s={actions:0,rs:(Math.random()*4294967296)|0,n:seats.length,pl:[null],ph:'spin',pend:null,fin:[],spin:0,log:[]};
     seats.forEach((st,k)=>s.pl.push({name:String(st.name||('プレイヤー'+(k+1))).slice(0,8),cpu:!!st.cpu,seg:0,idx:0,lane:0,laneAt:-1,money:50,job:null,house:0,pet:0,kids:0,done:false,rest:0}));
     s.segs=jlBoard(s);return s},
@@ -1094,15 +1131,16 @@ PG.jl={name:'人生すごろく',multi:true,cn:['','1','2','3','4'],ic:['','st c
   resultSub(S){const s=S.st,o=[];for(let k=1;k<=s.n;k++)o.push(k);o.sort((a,b)=>s.pl[b].money-s.pl[a].money);return o.map(k=>(1+o.filter(j=>s.pl[j].money>s.pl[k].money).length)+'位 '+s.pl[k].name+' '+fmtYen(s.pl[k].money)).join('\n')},
   rules(){return '<h3>あそび方</h3><p>順番にルーレットを回して、出た数だけ進みます。止まったマスのできごとで、お金がふえたりへったりします。全員がゴールしたとき、お金がいちばん多い人の勝ち。</p>'+
     '<p class="note">マスの並びやできごとは、毎回かわります。マスをタップすると、中身が見られます。「全体」はコース全体、「拡大・追尾」は現在のコマに注目する表示です。</p>'+
-    '<h3>大事なマス</h3><p>💼 職業：必ず止まって、3つの中から仕事をえらびます。仕事で給料がきまります（毎回かわる仕事もあります）<br>💴 給料日：止まったり通ったりすると給料がもらえます<br>🏠 家：必ず止まります。買った家は、ゴールで売れます（大きい家は高く売れることも）<br>🏁 ゴール：早くゴールした人ほどボーナス（1番50万円・2番30万円・3番15万円・4番5万円）</p>'+
+    '<h3>大事なマス</h3><p>💼 職業：必ず止まって、3つの中から仕事をえらびます。仕事で給料がきまります（毎回かわる仕事もあります）<br>💴 給料日：止まったり通ったりすると給料がもらえます<br>🏠 家：必ず止まります。買った家は、ゴールで売れます（大きい家は高く売れることも）<br>🏁 ゴール：早くゴールした人ほどボーナス（1番50万円・2番30万円・3番15万円・4番5万円・5番以降も少し）</p>'+
     '<h3>そのほかのマス</h3><p>🎫 宝くじ（5万円・当たると40万円）　🔄 もう一度ルーレット　💤 1回休み　🧾 税金　🎁 みんなからもらう　🍰 みんなにおごる　🐶 ペット　👶 家族がふえる（ペットと家族は、ゴールで1つにつき10万円）</p>'+
     '<h3>分かれ道</h3><p>「安全な道」「のんびり道」は小さなできごと、「冒険の道」「チャレンジ道」は大きなできごと（大もうけも大損も）が多い道です。</p>'+
+    '<h3>ネット対戦（最大8人）</h3><p>「部屋をつくる」で部屋をつくり、部屋番号・招待リンク・QRコードで仲間を呼べます。あいている席は、はじめるとCPUになります。通信が切れた人の番はCPUが代わりに進め、もどると元にもどります。ページを閉じてしまっても、30分以内ならメニューの「対戦中の部屋にもどる」で続きにもどれます。</p>'+
     '<h3>セーブ</h3><p>1手ごとに自動で保存されます。メニューの「つづきから」で再開でき、そのときいない人はCPUにできます。</p>'}};
 function jlAnimDur(S){const a=S.jla;if(!a)return 0;return (a.spin?1320:130)+Math.max(0,a.path.length-1)*180+780}
 function mcBusy(){return G&&G.gm==='mc'&&G.mcAnim&&performance.now()-G.mcAnim.t<G.mcAnim.dur}
 function jlBusy(){return G&&G.gm==='jl'&&G.jla&&performance.now()-G.jla.t0<jlAnimDur(G)}
-function jlSave(){if(!G||G.gm!=='jl')return;try{if(G.over)localStorage.removeItem('bg-jl-save');else localStorage.setItem('bg-jl-save',JSON.stringify({st:G.st,turn:G.turn,t:Date.now()}))}catch(e){}}
-function jlLoad(){try{const o=JSON.parse(localStorage.getItem('bg-jl-save')||'null'),s=o&&o.st;if(!s||![2,3,4].includes(s.n)||!Array.isArray(s.pl)||s.pl.length!==s.n+1||!Array.isArray(s.segs)||s.segs.length!==6||!Array.isArray(s.fin)||!Number.isInteger(o.turn)||o.turn<1||o.turn>s.n||!['spin','lane','job','house','lotto'].includes(s.ph)||s.ph!=='spin'&&(!s.pend||!Array.isArray(s.pend.opts)))return null;
+function jlSave(){if(!G||G.gm!=='jl')return;if(G.mode==='net'){if(isHost&&jn)try{if(G.over)localStorage.removeItem('bg-jl-net');else localStorage.setItem('bg-jl-net',JSON.stringify({room,st:G.st,turn:G.turn,jv:G.jv|0,gid:G.gid,seats:jn.seats.map(x=>x&&{name:x.name,cid:x.cid}),t:Date.now()}))}catch(e){}return}try{if(G.over)localStorage.removeItem('bg-jl-save');else localStorage.setItem('bg-jl-save',JSON.stringify({st:G.st,turn:G.turn,t:Date.now()}))}catch(e){}}
+function jlLoad(key){try{const o=JSON.parse(localStorage.getItem(key||'bg-jl-save')||'null'),s=o&&o.st;if(!s||!(s.n>=2&&s.n<=8)||!Array.isArray(s.pl)||s.pl.length!==s.n+1||!Array.isArray(s.segs)||s.segs.length!==6||!Array.isArray(s.fin)||!Number.isInteger(o.turn)||o.turn<1||o.turn>s.n||!['spin','lane','job','house','lotto'].includes(s.ph)||s.ph!=='spin'&&(!s.pend||!Array.isArray(s.pend.opts)))return null;
   for(let i=1;i<=s.n;i++){const q=s.pl[i];if(!q||typeof q.name!=='string'||!Number.isFinite(q.money)||!Number.isInteger(q.seg)||q.seg<0||q.seg>=s.segs.length||!Number.isInteger(q.idx)||q.idx<0||![0,1].includes(q.lane)||!jlSq(s,q.seg,q.idx,q.lane))return null}return o}catch(e){return null}}
 
 /* ---- game flow ---- */
@@ -1127,12 +1165,13 @@ function newGame(gm,mode,o){
   if(gm==='jl'&&G.st.ph!=='spin'&&human())screen('jlch');
 }
 const viewSide=()=>G&&G.mode!=='local'&&G.me===2?2:1;
-const human=()=>G&&!G.over&&!busy&&(G.mode==='local'||G.turn===G.me)&&!(G.gm==='jl'&&(jlBusy()||PG.jl.cpuSeat(G.st,G.turn)))&&!mcBusy();
+const human=()=>G&&!G.over&&!busy&&!G.jwait&&(G.mode==='local'||G.turn===G.me)&&!(G.gm==='jl'&&(jlBusy()||PG.jl.cpuSeat(G.st,G.turn)))&&!mcBusy();
 function snap(){return {st:isP(G.gm)?PG[G.gm].clone(G.st):null,lastF:G.lastF,b:G.b.slice(),h:G.h?[null,G.h[1].slice(),G.h[2].slice()]:null,cap:G.cap.slice(),turn:G.turn,last:G.last,kn:G.keys.length,chk:G.chk}}
 function restore(s){G.lastF=s.lastF;if(isP(G.gm)){G.st=s.st;G.leg=PG[G.gm].legal(G.st,s.turn)}G.b=s.b;G.h=s.h;G.cap=s.cap;G.turn=s.turn;G.last=s.last;G.keys.length=Math.min(G.keys.length,s.kn);G.chk=s.chk;G.sel=-1;G.pp=null;if(isK(G.gm))G.leg=legalK(G,G.turn)}
 const posKey=()=>Array.from(G.b).join(',')+'|'+(G.h?G.h[1].join(',')+';'+G.h[2].join(','):'')+'|'+G.turn;
 function play(i,net){
-  if(!G||G.over)return false;if(!Number.isInteger(i))return false;if(G.gm==='rv'&&(i<0||i>=64))return false;const p=G.turn,N=G.N;
+  if(!G||G.over)return false;
+  if(G.gm==='jl'&&G.mode==='net'&&!isHost&&!net){if(G.jwait||!G.leg.includes(i))return false;G.jwait=true;pub({t:'jreq',cid:myCid,i,v:G.jv|0});const S=G;setTimeout(()=>{if(G===S&&S.jwait){S.jwait=false;pub({t:'jsync',cid:myCid});ui()}},5000);ui();return true}if(!Number.isInteger(i))return false;if(G.gm==='rv'&&(i<0||i>=64))return false;const p=G.turn,N=G.N;
   if(isP(G.gm)){if(!Number.isInteger(i)||!G.leg.includes(i))return false;const P=PG[G.gm];
     G.hist.push(snap());const r=P.apply(G.st,p,i);G.last=r.last??-1;G.lastF=r.from??-1;G.sel=-1;G.pp=null;
     if(G.gm==='ch')sfx(r.took?'take':'koma',1);else if(G.gm==='db')sfx('put');
@@ -1155,7 +1194,8 @@ function play(i,net){
   else{if(!Number.isInteger(i)||i<0||i>=N*N||G.b[i])return false;G.hist.push(snap());G.b[i]=p;G.last=i;sfx('put');
     const L=fiveAt(G.b,N,i);if(L){G.line=L;end(p)}else if(G.b.every(v=>v))end(0);else G.turn=3-p}
   if(hintPending)cancelThinking();
-  if(G.mode==='net'&&!net)send({t:'mv',i,n:G.hist.length,rid,s:stateOf()});
+  if(G.gm==='jl'&&G.mode==='net'){if(isHost){G.jv=(G.jv|0)+1;pub({t:'jmv',cid:myCid,i,v:G.jv,s:jlStateOf()});saveLast()}}
+  else if(G.mode==='net'&&!net)send({t:'mv',i,n:G.hist.length,rid,s:stateOf()});
   pend=-1;hintI=-1;ui();maybeCpu();return true;
 }
 function nextRv(){const o=3-G.turn;
@@ -1196,7 +1236,7 @@ function searchMove(match,lv,done){
   }catch(e){fallback()}
 }
 function maybeCpu(){
-  if(!G||G.over)return;const jlc=G.gm==='jl'&&PG.jl.cpuSeat(G.st,G.turn);
+  if(!G||G.over)return;if(G.mode==='net'&&G.gm==='jl'&&!isHost)return;const jlc=G.gm==='jl'&&PG.jl.cpuSeat(G.st,G.turn);
   if(!jlc&&(G.mode!=='cpu'||G.turn===G.me))return;
   busy=true;ui();const match=G,wait=G.gm==='jl'&&G.jla?Math.max(0,jlAnimDur(G)-(performance.now()-G.jla.t0)):G.gm==='mc'&&G.mcAnim?Math.max(0,G.mcAnim.dur-(performance.now()-G.mcAnim.t)):0;
   const commit=i=>{if(G!==match||match.over)return;if(!ov.hidden){cpuT=setTimeout(()=>commit(i),150);return}
@@ -1250,24 +1290,29 @@ function cpuGm(){const N=15,b=G.b,p=G.turn,o=3-p;
 /* ---- network (中継サーバー経由・切断に強い版) ---- */
 const BROKER='wss://broker.hivemq.com:8884/mqtt',TOPIC='bangame/v1/room/';
 let cli=null,myId='',partner=null,topic='',lastSeen=0,hbT=null,joinT=null,connT=null,isHost=false,room='',again={me:false,op:false},hostCol=1;
-let rid=0,away=false,awayT=null,netDown=false,wl=null;
+let rid=0,away=false,awayT=null,netDown=false,wl=null,partnerCid='',rejoining=false,jn=null,rjT=null;
+const myCid=(()=>{let c=ls('bg-cid','');if(!/^[a-z0-9]{6,16}$/.test(c)){c=Math.random().toString(36).slice(2,12);lset('bg-cid',c)}return c})();
+const NLK='bg-net-last';
+function saveLast(x){if(!room)return;try{localStorage.setItem(NLK,JSON.stringify(Object.assign({room,host:isHost,gm:G?G.gm:game,pc:partnerCid,t:Date.now()},jn&&!isHost?{seat:jn.seat}:{},x||{})))}catch(e){}}
+function clearLast(){try{localStorage.removeItem(NLK)}catch(e){}}
+function getLast(){try{const o=JSON.parse(localStorage.getItem(NLK)||'null');if(o&&/^\d{6}$/.test(o.room)&&GAMES.includes(o.gm)&&Date.now()-o.t<30*60000)return o}catch(e){}return null}
 function pub(o,q){if(!cli)return;o.from=myId;try{cli.publish(topic,JSON.stringify(o),{qos:q??1})}catch(e){}}
 function send(o){if(cli&&partner)pub(o,o.t==='hb'?0:1)}
 async function keepAwake(on){try{if(on&&!wl&&navigator.wakeLock&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}
   if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
-function hangup(){unannounce();clearInterval(hbT);clearTimeout(joinT);clearTimeout(connT);clearTimeout(awayT);away=false;netDown=false;keepAwake(false);
-  if(cli){try{if(partner)pub({t:'bye'},0);const c=cli;setTimeout(()=>{try{c.end(true)}catch(e){}},300)}catch(e){}}cli=null;partner=null}
+function hangup(){unannounce();clearInterval(hbT);clearTimeout(joinT);clearTimeout(connT);clearTimeout(awayT);clearInterval(rjT);away=false;netDown=false;keepAwake(false);clearLast();
+  if(cli){try{if(partner||jn)pub({t:'bye',cid:myCid},0);const c=cli;setTimeout(()=>{try{c.end(true)}catch(e){}},300)}catch(e){}}cli=null;partner=null;partnerCid='';rejoining=false;jn=null}
 function netStart(code,onReady){
   if(typeof mqtt==='undefined'){screen('err','通信の準備ができませんでした。電波のよい所で、ページを開き直してください。');return}
   hangup();myId=Math.random().toString(36).slice(2,10);topic=TOPIC+code;let first=true;
-  const c=mqtt.connect(BROKER,{clientId:'bg-'+myId,clean:true,connectTimeout:8000,reconnectPeriod:2000,keepalive:30,will:{topic,payload:JSON.stringify({t:'drop',from:myId}),qos:0,retain:false}});
+  const c=mqtt.connect(BROKER,{clientId:'bg-'+myId,clean:true,connectTimeout:8000,reconnectPeriod:2000,keepalive:30,will:{topic,payload:JSON.stringify({t:'drop',from:myId,cid:myCid}),qos:0,retain:false}});
   cli=c;
   connT=setTimeout(()=>{if(cli===c&&first){hangup();screen('err','対戦サーバーにつながりませんでした。もう一度お試しください。')}},12000);
   c.on('connect',()=>c.subscribe(topic,{qos:1},err=>{if(cli!==c)return;if(err){if(first){hangup();screen('err','対戦サーバーにつながりませんでした。')}return}
     const was=netDown;netDown=false;
-    if(first){first=false;clearTimeout(connT);onReady()}else if(partner){send({t:'back'});if(was)toast('つながりました')}
+    if(first){first=false;clearTimeout(connT);onReady()}else if(jn){if(isHost)jsend();else pub({t:'jsync',cid:myCid});if(was)toast('つながりました')}else if(partner){send({t:'back'});if(was)toast('つながりました')}
     if(G)ui()}));
-  c.on('close',()=>{if(cli===c&&!first&&partner){netDown=true;if(G)ui()}});
+  c.on('close',()=>{if(cli===c&&!first&&(partner||jn)){netDown=true;if(G)ui()}});
   c.on('message',(tp,pl)=>{if(cli!==c)return;let m;try{m=JSON.parse(pl.toString())}catch(e){return}if(!m||typeof m!=='object'||m.from===myId)return;handle(m)});
   c.on('error',()=>{});
 }
@@ -1288,15 +1333,20 @@ function applyState(s){
   if(s.over&&!G.over){G.line=Array.isArray(s.line)?s.line.filter(Number.isInteger):[];G.why=typeof s.why==='string'?s.why.slice(0,20):'';end(s.win===1||s.win===2?s.win:0)}
   ui();
 }
-function partnerAway(){if(away)return;away=true;if(G)ui();clearTimeout(awayT);awayT=setTimeout(()=>{if(away)lost()},180000)}
+function partnerAway(){if(away)return;away=true;if(G)ui();clearTimeout(awayT);awayT=setTimeout(()=>{if(away)lost()},300000)}
 function partnerBack(){if(!away)return;away=false;clearTimeout(awayT);toast('あいてが戻りました');if(G)ui()}
 function handle(m){
+  if(jn){handleJ(m);return}
+  if(!isHost&&m.t==='jwel'&&m.to===myId){jlJoined(m);return}
+  if(!isHost&&m.t==='jfull'&&m.to===myId){hangup();screen('err',typeof m.why==='string'?m.why.slice(0,40):'その部屋には入れません。');return}
   if(!partner){
-    if(isHost&&m.t==='hello'){partner=m.from;pub({t:'welcome',to:m.from});paired()}
-    else if(!isHost&&m.t==='welcome'&&m.to===myId){partner=m.from;clearTimeout(joinT);paired()}
+    if(isHost&&!rejoining&&m.t==='hello'){partner=m.from;partnerCid=typeof m.cid==='string'?m.cid:'';pub({t:'welcome',to:m.from,cid:myCid});paired()}
+    else if((!isHost||rejoining)&&m.t==='welcome'&&m.to===myId){partner=m.from;if(typeof m.cid==='string')partnerCid=m.cid;clearTimeout(joinT);clearInterval(rjT);if(rejoining)rejoined();else paired(m.re)}
     else if(!isHost&&m.t==='full'&&m.to===myId){hangup();screen('err','その部屋はもう2人そろっています。')}
     return}
-  if(m.from!==partner){if(isHost&&m.t==='hello')pub({t:'full',to:m.from});return}
+  if(m.from!==partner){
+    if(m.t==='hello'&&m.cid&&m.cid===partnerCid){partner=m.from;pub({t:'welcome',to:m.from,cid:myCid,re:1});lastSeen=Date.now();partnerBack();if(G&&G.mode==='net')send({t:'st',s:stateOf()});saveLast();return}
+    if(isHost&&m.t==='hello')pub({t:'full',to:m.from});return}
   lastSeen=Date.now();
   if(m.t==='bye'){lost(true);return}
   if(m.t==='drop'){partnerAway();return}
@@ -1311,21 +1361,29 @@ function handle(m){
   else if(m.t==='resign'&&G&&!G.over&&(m.rid===undefined||m.rid===rid)){toast('あいてが投了しました');G.why='投了';end(G.me)}
   else if(m.t==='again'&&G&&G.over&&(m.rid===undefined||m.rid===rid)){again.op=true;checkAgain()}
 }
-function paired(){if(isHost)unannounce();lastSeen=Date.now();if(location.hash)history.replaceState(null,'',location.pathname);
-  clearInterval(hbT);hbT=setInterval(()=>{send({t:'hb'});if(Date.now()-lastSeen>25000)partnerAway()},3000);
-  if(isHost){hostCol=1;startRound()}else{ov.hidden=false;ov.innerHTML='<h2>つながりました</h2><p>まもなく始まります</p>'}}
+function hbStart(){clearInterval(hbT);hbT=setInterval(()=>{send({t:'hb'});if(Date.now()-lastSeen>25000)partnerAway();if(G&&G.mode==='net')saveLast()},3000)}
+function paired(re){if(isHost)unannounce();lastSeen=Date.now();if(location.hash)history.replaceState(null,'',location.pathname);
+  hbStart();saveLast();
+  if(isHost){hostCol=1;startRound()}else{ov.hidden=false;ov.innerHTML='<h2>つながりました</h2><p>'+(re?'対局の続きを読みこんでいます…':'まもなく始まります')+'</p>';if(re)send({t:'sync'})}}
+function rejoined(){rejoining=false;lastSeen=Date.now();hbStart();keepAwake(true);ov.hidden=false;ov.innerHTML='<h2>もどりました</h2><p>対局の続きを読みこんでいます…</p>';send({t:'sync'});saveLast()}
+/* 前の部屋にもどる（ページを開き直したとき） */
+function rejoin(o){if(!o)return;const pc=o.pc||'';
+  if(o.gm==='jl'&&o.host){jlHostRejoin(o);return}
+  game=o.gm;lset('bg-game',game);isHost=!!o.host;rid=0;room=o.room;screen('connecting');
+  netStart(room,()=>{const c=cli;partnerCid=pc;rejoining=isHost&&o.gm!=='jl';const hi=()=>{if(cli===c&&!partner&&!jn)pub({t:'hello',cid:myCid,nm:myName,re:1})};hi();rjT=setInterval(hi,2500);
+    setTimeout(()=>{if(cli===c&&!partner&&!jn){hangup();screen('err','部屋にもどれませんでした。あいての画面が閉じているか、対局が終わっている可能性があります。')}},12000)})}
 function startRound(){again={me:false,op:false};rid++;send({t:'start',gm:game,hc:hostCol,rid,hr:hsRule,cn:hsCorner,size:dbSize,seeds:mcSeeds});newGame(game,'net',{me:hostCol,hr:hsRule,cn:hsCorner,size:dbSize,seeds:mcSeeds})}
 function checkAgain(){if(isHost&&again.me&&again.op){hostCol=3-hostCol;startRound()}}
-function lost(left=false){if(!partner&&!cli)return;hangup();if(G&&G.mode==='net'){resultToken++;G.over=true;ui();screen('err',left?'あいてが部屋から退出しました。':'あいてとの接続が切れました。（3分以上もどりませんでした）')}}
-function host(){isHost=true;rid=0;room=String(Math.floor(100000+Math.random()*900000));screen('connecting');netStart(room,()=>{screen('wait-host');announce();clearInterval(annT);annT=setInterval(announce,20000)})}
+function lost(left=false){if(!partner&&!cli)return;const jlg=!!jn;hangup();if(G&&G.mode==='net'){resultToken++;G.over=true;ui();screen('err',jlg?(left?'部屋をつくった人が退出しました。':'部屋をつくった人との接続が切れました。（5分以上もどりませんでした）'):left?'あいてが部屋から退出しました。':'あいてとの接続が切れました。（5分以上もどりませんでした）')}}
+function host(){isHost=true;rid=0;room=String(Math.floor(100000+Math.random()*900000));screen('connecting');netStart(room,()=>{if(game==='jl'){jn={n:jlSet.n,seats:[{name:myName||'へやぬし',cid:myCid,on:true,seen:Date.now()},null,null,null,null,null,null,null],started:false,res:null};jlHostTimers();screen('jlwait')}else screen('wait-host');announce();clearInterval(annT);annT=setInterval(announce,20000)})}
 function join(code){if(!/^\d{6}$/.test(code)){screen('join','6けたの数字を入れてください');return}
   isHost=false;rid=0;room=code;screen('connecting');
-  netStart(code,()=>{const connection=cli;pub({t:'hello'});joinT=setTimeout(()=>{if(cli===connection&&!partner)pub({t:'hello'})},2500);
+  netStart(code,()=>{const connection=cli;pub({t:'hello',cid:myCid,nm:myName});joinT=setTimeout(()=>{if(cli===connection&&!partner)pub({t:'hello',cid:myCid,nm:myName})},2500);
     setTimeout(()=>{if(!partner&&cli===connection&&!isHost){hangup();screen('join','その部屋が見つかりません。部屋をつくった人の画面がひらいているか確かめてください')}},7000)})}
 document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState!=='visible'||!partner||!G||G.mode!=='net')return;
+  if(document.visibilityState!=='visible'||!(partner||jn)||!G||G.mode!=='net')return;
   keepAwake(true);
-  if(cli&&!cli.connected){try{cli.reconnect()}catch(e){}}else send({t:'sync'});
+  if(cli&&!cli.connected){try{cli.reconnect()}catch(e){}}else if(jn){if(isHost)jsend();else pub({t:'jsync',cid:myCid})}else send({t:'sync'});
 });
 const inviteUrl=()=>location.origin+location.pathname+'#'+room;
 function drawQR(u){const c=$('qr');if(!c)return;
@@ -1337,15 +1395,15 @@ function drawQR(u){const c=$('qr');if(!c)return;
 /* ---- 部屋の一覧（ロビー） ---- */
 const LOBBY='bangame/v1/lobby/';
 let myName=ls('bg-name',''),annT=null,lob=null,rooms=new Map(),lobT=null,lobDone=false;
-const roomSub=r=>NAME[r.gm]+(r.gm==='db'&&r.sz?'・'+r.sz+'×'+r.sz:'')+(r.gm==='mc'&&r.sd?'・石'+r.sd+'個':'')+(r.gm==='hs'?'・'+(HSR[r.hr]||HSR[1])+'・隅取り'+(r.cn===false?'なし':'あり'):'');
-function announce(){if(!cli||!isHost||partner)return;try{cli.publish(LOBBY+room,JSON.stringify({gm:game,name:myName,hr:hsRule,cn:hsCorner,sz:dbSize,sd:mcSeeds,t:Date.now()}),{qos:0,retain:true})}catch(e){}}
+const roomSub=r=>NAME[r.gm]+(r.gm==='db'&&r.sz?'・'+r.sz+'×'+r.sz:'')+(r.gm==='mc'&&r.sd?'・石'+r.sd+'個':'')+(r.gm==='hs'?'・'+(HSR[r.hr]||HSR[1])+'・隅取り'+(r.cn===false?'なし':'あり'):'')+(r.gm==='jl'&&r.n?'・'+r.pn+'/'+r.n+'人':'');
+function announce(){if(!cli||!isHost||partner||jn&&jn.started)return;try{cli.publish(LOBBY+room,JSON.stringify(Object.assign({gm:game,name:myName,hr:hsRule,cn:hsCorner,sz:dbSize,sd:mcSeeds,t:Date.now()},jn?{n:jn.n,pn:jn.seats.slice(0,jn.n).filter(Boolean).length}:{})),{qos:0,retain:true})}catch(e){}}
 function unannounce(){clearInterval(annT);annT=null;if(cli&&isHost&&room){try{cli.publish(LOBBY+room,'',{qos:0,retain:true})}catch(e){}}}
 function lobbyStart(){lobbyStop();lobDone=false;if(typeof mqtt==='undefined')return;
   const c=mqtt.connect(BROKER,{clientId:'bgl-'+Math.random().toString(36).slice(2,10),clean:true,connectTimeout:8000,reconnectPeriod:3000,keepalive:30});lob=c;
   c.on('connect',()=>c.subscribe(LOBBY+'+',{qos:0}));
   c.on('message',(tp,pl)=>{if(lob!==c)return;const code=tp.slice(LOBBY.length);if(!/^\d{6}$/.test(code))return;const t=pl.toString();
     if(!t){rooms.delete(code);renderRooms();return}let m;try{m=JSON.parse(t)}catch(e){return}if(!m||typeof m!=='object')return;
-    rooms.set(code,{gm:GAMES.includes(m.gm)?m.gm:'rv',name:typeof m.name==='string'?m.name.slice(0,10):'',hr:[1,2,3].includes(m.hr)?m.hr:1,cn:m.cn!==false,sz:[3,4,5].includes(m.sz)?m.sz:0,sd:[3,4,5].includes(m.sd)?m.sd:0,t:+m.t||0});renderRooms()});
+    rooms.set(code,{gm:GAMES.includes(m.gm)?m.gm:'rv',name:typeof m.name==='string'?m.name.slice(0,10):'',hr:[1,2,3].includes(m.hr)?m.hr:1,cn:m.cn!==false,sz:[3,4,5].includes(m.sz)?m.sz:0,sd:[3,4,5].includes(m.sd)?m.sd:0,n:m.n>=2&&m.n<=8?m.n|0:0,pn:Math.max(1,Math.min(8,m.pn|0)),t:+m.t||0});renderRooms()});
   c.on('error',()=>{});lobT=setInterval(renderRooms,5000);setTimeout(()=>{if(lob===c){lobDone=true;renderRooms()}},3000)}
 function lobbyStop(){clearInterval(lobT);if(lob){const c=lob;lob=null;try{c.end(true)}catch(e){}}rooms.clear()}
 function renderRooms(){const el=$('rooms');if(!el)return;const now=Date.now();
@@ -1354,6 +1412,127 @@ function renderRooms(){const el=$('rooms');if(!el)return;const now=Date.now();
   for(const [code,r] of list){const b=document.createElement('button');b.className='rm';b.dataset.k='rj';b.dataset.code=code;
     const t=document.createElement('b');t.textContent=r.name?r.name+'さんの部屋':NAME[r.gm]+'の部屋';const u=document.createElement('span');u.textContent=roomSub(r)+'・'+code;
     b.append(t,u);el.appendChild(b)}}
+
+
+/* ---- 人生すごろくのネット対戦（部屋をつくった人の画面が進行役） ---- */
+const cleanName=v=>typeof v==='string'?v.replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,8):'';
+const jlMine=x=>!!(x&&x.cid===myCid);
+function jlHostIdx(){return jn?Math.max(0,jn.seats.findIndex(jlMine)):0}
+function jlStateOf(){return G&&G.gm==='jl'?{st:G.st,turn:G.turn,jv:G.jv|0,gid:G.gid}:null}
+function jsend(){if(cli&&jn&&isHost&&G&&G.gm==='jl'&&G.mode==='net')pub({t:'jst',cid:myCid,s:jlStateOf()})}
+/* セーブの続きから遊ぶときの元データ（1台のセーブ・ネット対戦のセーブのうち新しい方） */
+function jlResSrc(){const a=jlLoad(),b=jlLoad('bg-jl-net');let o=null;
+  if(a)o={st:a.st,turn:a.turn,t:a.t||0,cids:[]};
+  if(b&&(!o||(b.t||0)>o.t))o={st:b.st,turn:b.turn,t:b.t||0,cids:Array.isArray(b.seats)?b.seats.map(x=>x&&typeof x.cid==='string'?x.cid:''):[]};
+  return o}
+function jros(){if(!jn||!isHost)return;const n=jn.n;
+  pub({t:'jros',cid:myCid,n,h:jlHostIdx(),nm:jn.seats.slice(0,n).map(x=>x?x.name:''),on:jn.seats.slice(0,n).map(x=>!!(x&&x.on)),sv:jn.res?jn.res.st.pl.slice(1).map(q=>q.name):null,go:jn.started});announce();jlRefresh()}
+function jlHostTimers(){clearInterval(hbT);hbT=setInterval(()=>{if(!jn)return;pub({t:'hb',cid:myCid},0);const now=Date.now();let ch=false;
+  for(let k=0;k<8;k++){const x=jn.seats[k];if(x&&!jlMine(x)&&x.on&&now-x.seen>25000){x.on=false;ch=true;if(jn.started)jlAway(k+1,false)}}
+  if(ch)jros();if(jn.started&&G&&G.mode==='net')saveLast()},3000)}
+function jlAway(seat,left){const x=jn&&jn.seats[seat-1];if(x)x.on=false;const pl=G&&G.gm==='jl'&&G.mode==='net'&&G.st.pl[seat];
+  if(pl&&!pl.cpu&&!G.over){pl.cpu=true;pl.ac=true;toast(pl.name+(left?'さんが抜けました。CPUが代わりに進めます':'さんの通信が切れました。もどるまでCPUが進めます'));jsend();jlSave();ui();maybeCpu()}}
+function jlBack(seat){const x=jn&&jn.seats[seat-1];if(x){x.on=true;x.seen=Date.now()}const pl=G&&G.gm==='jl'&&G.mode==='net'&&G.st.pl[seat];
+  if(pl&&pl.ac){pl.cpu=false;delete pl.ac;if(G.turn===seat){cancelThinking();busy=false}toast(pl.name+'さんがもどりました');jsend();jlSave();ui()}}
+/* 続きからのとき：入ってきた人の席を決める（前と同じ端末→同じ名前→あいている席） */
+function jlPickSeat(cid,nm){const n=jn.n,free=k=>k<n&&!jn.seats[k];
+  if(jn.res){const c=jn.res.cids||[];for(let k=0;k<n;k++)if(free(k)&&cid&&c[k]===cid)return k;
+    for(let k=0;k<n;k++)if(free(k)&&nm&&jn.res.st.pl[k+1].name===nm)return k}
+  for(let k=0;k<n;k++)if(free(k))return k;return -1}
+function jlSetMode(res){if(!jn||jn.started)return;
+  const people=jn.seats.filter(Boolean);
+  if(res){const src=jlResSrc();if(!src){toast('続きにできるセーブがありません');return}
+    if(people.length>src.st.n){toast('参加している人が多すぎます（セーブは'+src.st.n+'人）');return}
+    jn.res=src;jn.n=src.st.n}else{jn.res=null;if(people.length>jn.n)jn.n=Math.min(8,Math.max(2,people.length))}
+  jn.seats=[null,null,null,null,null,null,null,null];
+  const host=people.find(jlMine),others=people.filter(x=>!jlMine(x));
+  const hk=jn.res?(()=>{const c=jn.res.cids||[];let k=c.indexOf(myCid);if(k<0||k>=jn.n)k=jn.res.st.pl.slice(1).findIndex(q=>q.name===host.name);return k<0?0:k})():0;
+  jn.seats[hk]=host;for(const x of others){const k=jlPickSeat(x.cid,x.name);if(k>=0)jn.seats[k]=x}
+  for(const x of others){const k=jn.seats.indexOf(x);if(k>=0&&x.id)pub({t:'jwel',to:x.id,seat:k+1,hc:myCid})}
+  jros()}
+function jlMoveSeat(x,k){if(!jn||jn.started||k<0||k>=jn.n||jn.seats[k])return false;const i=jn.seats.indexOf(x);if(i<0)return false;jn.seats[i]=null;jn.seats[k]=x;if(!jlMine(x)&&x.id)pub({t:'jwel',to:x.id,seat:k+1,hc:myCid});jros();return true}
+function jlStart(){if(!jn||!isHost)return;const hk=jlHostIdx();
+  if(jn.res){const src=jn.res;newGame('jl','net',{me:hk+1,resume:{st:JSON.parse(JSON.stringify(src.st)),turn:src.turn}});
+    for(let k=0;k<jn.n;k++){const x=jn.seats[k],pl=G.st.pl[k+1];delete pl.ac;if(!x)pl.cpu=true;else if(jlMine(x))pl.cpu=false;else{pl.cpu=!x.on;if(!x.on)pl.ac=true}}
+    try{localStorage.removeItem('bg-jl-save')}catch(e){}jn.res=null}
+  else{const seats=[];for(let k=0;k<jn.n;k++){const x=jn.seats[k];seats.push(x?{name:x.name,cpu:!jlMine(x)&&!x.on}:{name:'CPU'+(k+1),cpu:true})}
+    newGame('jl','net',{me:hk+1,seats});for(let k=0;k<jn.n;k++){const x=jn.seats[k];if(x&&!jlMine(x)&&!x.on)G.st.pl[k+1].ac=true}}
+  jn.started=true;unannounce();G.jv=0;G.gid=Date.now()%1e9;maybeCpu();
+  jlSave();jsend();jros();saveLast();keepAwake(true)}
+function jlJoined(m){const seat=m.seat|0;if(seat<1||seat>8)return;clearTimeout(joinT);clearInterval(rjT);
+  jn={seat,hc:typeof m.hc==='string'?m.hc:'',hostId:m.from,seen:Date.now(),ros:null};partner=m.from;
+  if(location.hash)history.replaceState(null,'',location.pathname);
+  clearInterval(hbT);hbT=setInterval(()=>{if(!jn)return;pub({t:'hb',cid:myCid},0);const d=Date.now()-jn.seen;if(d>25000&&!away){away=true;if(G)ui()}if(d>300000){lost();return}if(G&&G.mode==='net')saveLast()},3000);
+  saveLast();if(!G||G.gm!=='jl'||G.mode!=='net')screen('jlwaitg')}
+function applyJl(s){if(!s||!s.st||!Array.isArray(s.st.pl)||!(s.st.n>=2&&s.st.n<=8)||s.st.pl.length!==s.st.n+1||!Number.isInteger(s.turn)||s.turn<1||s.turn>s.st.n||!Array.isArray(s.st.segs))return;
+  if(!G||G.gm!=='jl'||G.mode!=='net'||G.gid!==s.gid){game='jl';newGame('jl','net',{me:jn?jn.seat:1,resume:{st:s.st,turn:s.turn}})}
+  else{resultToken++;G.st=s.st;G.turn=s.turn;G.over=false;G.win=-1;if(!jlBusy())G.jla=null}
+  if(jn)G.me=jn.seat;G.gid=s.gid;G.jv=s.jv|0;G.jwait=false;G.leg=PG.jl.legal(G.st,G.turn);
+  const r=PG.jl.result(G.st);if(r){G.why=r.why;end(r.w);return}
+  ui();if(G.st.ph!=='spin'&&human()&&ov.hidden&&!jlBusy())screen('jlch')}
+function jlHostRejoin(o){const sv=jlLoad('bg-jl-net');
+  if(!sv||sv.room!==o.room||!Array.isArray(sv.seats)){clearLast();screen('err','部屋のデータが見つかりませんでした。');return}
+  game='jl';isHost=true;room=o.room;screen('connecting');
+  netStart(room,()=>{jn={n:sv.st.n,seats:[0,1,2,3,4,5,6,7].map(k=>{const x=sv.seats[k];return x?{name:cleanName(x.name)||'?',cid:String(x.cid||''),on:x.cid===myCid,seen:Date.now()}:null}),started:true,res:null};
+    newGame('jl','net',{me:jlHostIdx()+1,resume:{st:sv.st,turn:sv.turn}});G.jv=sv.jv|0;G.gid=sv.gid;jlHostTimers();jsend();jros();saveLast();toast('部屋にもどりました')})}
+function handleJ(m){
+  if(isHost){
+    const si=jn.seats.findIndex(x=>x&&!jlMine(x)&&((m.cid&&x.cid===m.cid)||x.id===m.from));
+    if(m.t==='hello'){
+      if(si>=0){const x=jn.seats[si];x.id=m.from;pub({t:'jwel',to:m.from,seat:si+1,hc:myCid});if(!jn.started&&cleanName(m.nm))x.name=cleanName(m.nm);jlBack(si+1);jros();if(jn.started)jsend();return}
+      if(jn.started){pub({t:'jfull',to:m.from,why:'その部屋の人生すごろくは、もう始まっています。'});return}
+      const nm=cleanName(m.nm),cid=typeof m.cid==='string'?m.cid:m.from;let k=jlPickSeat(cid,nm);
+      if(jn.res&&nm){/* セーブと同じ名前の席に別の人がすわっていたら、その人をあいている席へうつす */
+        const w=jn.res.st.pl.slice(1,jn.n+1).findIndex(q=>q.name===nm),y=w>=0?jn.seats[w]:null;
+        if(y&&!jlMine(y)&&jn.res.st.pl[w+1].name!==y.name&&k>=0&&k!==w){jn.seats[w]=null;jn.seats[k]=y;if(y.id)pub({t:'jwel',to:y.id,seat:k+1,hc:myCid});k=w}}
+      if(k<0){pub({t:'jfull',to:m.from,why:'その部屋はもう'+jn.n+'人そろっています。'});return}
+      jn.seats[k]={name:nm||('なかま'+(k+1)),cid,id:m.from,on:true,seen:Date.now()};
+      pub({t:'jwel',to:m.from,seat:k+1,hc:myCid});jros();toast(jn.seats[k].name+'さんが入りました');return}
+    if(si<0)return;const x=jn.seats[si];
+    if(m.t==='bye'){if(!jn.started){jn.seats[si]=null;jros()}else jlAway(si+1,true);return}
+    if(m.t==='drop'){x.on=false;if(jn.started)jlAway(si+1,false);jros();return}
+    x.seen=Date.now();if(m.from!==x.id){x.id=m.from}
+    if(!x.on){jlBack(si+1);jros()}
+    if(m.t==='jnm'&&!jn.started&&cleanName(m.nm)){x.name=cleanName(m.nm);jros()}
+    else if(m.t==='jseat'&&!jn.started){if(!jlMoveSeat(x,(m.k|0)))pub({t:'jwel',to:m.from,seat:si+1,hc:myCid})}
+    else if(m.t==='jsync')jsend();
+    else if(m.t==='jreq'&&G&&G.gm==='jl'&&G.mode==='net'&&!G.over){const pl=G.st.pl[si+1];
+      if(G.turn===si+1&&m.v===(G.jv|0)&&!pl.cpu&&G.leg.includes(m.i))play(m.i,true);else jsend()}
+    return}
+  /* ここから参加した人の画面 */
+  const fromHost=(m.cid&&m.cid===jn.hc)||m.from===jn.hostId;if(!fromHost)return;
+  if(m.from!==jn.hostId){jn.hostId=m.from;partner=m.from}
+  jn.seen=Date.now();if(away){away=false;toast('部屋をつくった人がもどりました');if(G)ui()}
+  if(m.t==='bye'){lost(true);return}
+  if(m.t==='drop'){away=true;if(G)ui();return}
+  if(m.t==='jwel'&&m.to===myId){jn.seat=m.seat|0;if(G&&G.gm==='jl'&&G.mode==='net')G.me=jn.seat;saveLast();jlRefresh();return}
+  if(m.t==='jfull'&&m.to===myId){hangup();screen('err',typeof m.why==='string'?m.why.slice(0,40):'その部屋には入れません。');return}
+  if(m.t==='jros'){jn.ros={n:m.n|0,h:m.h|0,nm:Array.isArray(m.nm)?m.nm.map(cleanName):[],on:Array.isArray(m.on)?m.on:[],sv:Array.isArray(m.sv)?m.sv.map(cleanName):null};jlRefresh();return}
+  if(m.t==='jst'){applyJl(m.s);saveLast();return}
+  if(m.t==='jmv'&&m.s){
+    if(!G||G.gm!=='jl'||G.mode!=='net'||m.s.gid!==G.gid){applyJl(m.s);return}
+    if(m.v<=(G.jv|0))return;G.jwait=false;
+    if(m.v===(G.jv|0)+1&&G.leg.includes(m.i)&&play(m.i,true)){G.jv=m.v;
+      if(JSON.stringify(G.st)!==JSON.stringify(m.s.st)){G.st=m.s.st;G.turn=m.s.turn;G.leg=PG.jl.legal(G.st,G.turn);ui()}}
+    else applyJl(m.s);
+    saveLast()}
+}
+/* 席の一覧。続きからのときは、セーブの名前と、すわっている人を並べて出す */
+function jlSeatRows(el,n,nm,on,mine,hostIdx,sv){el.textContent='';
+  for(let k=0;k<n;k++){const r=document.createElement('div');r.className='jlr';const d=document.createElement('span');d.className='jld';d.style.background=JCOL[k+1];
+    const t=document.createElement('span');t.className='jln';
+    t.textContent=(sv?sv[k]+'　→ ':'')+(nm[k]?nm[k]+(k===mine?'（あなた）':''):sv?'CPUが続ける':'あき');
+    r.append(d,t);
+    if(!nm[k]&&sv){const b=document.createElement('button');b.className='jlt';b.dataset.k='jsit'+k;b.textContent='すわる';r.appendChild(b)}
+    else{const g=document.createElement('span');g.className='jtag'+(k===hostIdx?' ok':nm[k]?(on[k]?' ok':' wt'):'');
+      g.textContent=k===hostIdx?'部屋をつくった人':nm[k]?(on[k]?'参加中':'通信待ち'):'はじめるとCPU';r.appendChild(g)}
+    el.appendChild(r)}}
+function jlRefresh(){const el=$('jls');if(!el||!jn)return;const sc=ov.dataset.screen;
+  if(sc==='jlwait'&&isHost){const hk=jlHostIdx();jlSeatRows(el,jn.n,jn.seats.map(x=>x?x.name:''),jn.seats.map(x=>!!(x&&x.on)),hk,hk,jn.res?jn.res.st.pl.slice(1).map(q=>q.name):null);
+    ov.querySelectorAll('[data-k^=jwN]').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.k[3]===jn.n));b.disabled=!!jn.res});
+    const a=$('jwnew'),c=$('jwres');if(a)a.setAttribute('aria-pressed',String(!jn.res));if(c)c.setAttribute('aria-pressed',String(!!jn.res));
+    const i=$('jwinfo');if(i){const src=jn.res||jlResSrc();i.textContent=src?(jn.res?'続きから：':'セーブあり：')+new Date(src.t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+'　'+src.st.pl.slice(1).map(q=>q.name+' '+fmtYen(q.money)).join('・'):'続きにできるセーブはありません'}}
+  if(sc==='jlwaitg'&&!isHost&&jn.ros){const R=jn.ros;jlSeatRows(el,R.n,R.nm,R.on,jn.seat-1,R.h,R.sv);const m=$('m1');if(m)m.textContent=R.sv?'セーブの続きから遊びます。すわる席をえらべます':'あなたは'+jn.seat+'番の席です'}}
 
 /* ---- screens ---- */
 const TIPS={rv:['相手の石をはさんでひっくり返す','最後に石が多い方の勝ち'],gm:['縦・横・ななめに5つ並べたら勝ち','タップで仮置き→もう一度タップで確定'],
@@ -1365,17 +1544,20 @@ function screen(k,msg){
   const K=isK(game),PP=PG[game],c12=PP&&!PP.multi?[PP.cn[1]+'（先手）',PP.cn[2]+'（後手）']:K?['先手','後手']:['黒（先手）','白（後手）'];
   const jlSaved=game==='jl'&&jlLoad();
   const T={
-    title:'<div class="menu-intro"><h2>ゲームを選ぶ</h2><span>8種類の定番ボードゲーム</span></div>'+gseg+(game==='hs'?'<p>勝ち方</p><div class="seg">'+[1,2,3].map(r=>'<button data-k="hr'+r+'" aria-pressed="'+(hsRule===r)+'">'+HSR[r]+'</button>').join('')+'</div><p>隅取り</p><div class="seg"><button data-k="cn1" aria-pressed="'+hsCorner+'">あり</button><button data-k="cn0" aria-pressed="'+!hsCorner+'">なし</button></div>':'')+(PP&&PP.opts?PP.opts():'')+'<div class="selected-info"><strong>'+NAME[game]+'</strong><div class="tips" id="tip"></div></div><div class="mode-grid">'+(game==='jl'?(jlSaved?'<button class="b1" data-k="jlcont">つづきから</button>':'')+'<button class="'+(jlSaved?'b2':'b1')+'" data-k="jlnew">新しく始める（2〜4人）</button>':'<button class="b1" data-k="local">ふたりで遊ぶ</button><button class="b1" data-k="cpu">CPUと対戦</button><button class="b2" data-k="host">部屋をつくる</button><button class="b2" data-k="join">部屋に入る</button>')+'</div><button class="b2 rule-link" data-k="rules">ルールを見る</button>',
+    title:'<div class="menu-intro"><h2>ゲームを選ぶ</h2><span>8種類の定番ボードゲーム</span></div>'+gseg+(game==='hs'?'<p>勝ち方</p><div class="seg">'+[1,2,3].map(r=>'<button data-k="hr'+r+'" aria-pressed="'+(hsRule===r)+'">'+HSR[r]+'</button>').join('')+'</div><p>隅取り</p><div class="seg"><button data-k="cn1" aria-pressed="'+hsCorner+'">あり</button><button data-k="cn0" aria-pressed="'+!hsCorner+'">なし</button></div>':'')+(PP&&PP.opts?PP.opts():'')+'<div class="selected-info"><strong>'+NAME[game]+'</strong><div class="tips" id="tip"></div></div><div class="mode-grid">'+(game==='jl'?(jlSaved?'<button class="b1" data-k="jlcont">つづきから</button>':'')+'<button class="'+(jlSaved?'b2':'b1')+'" data-k="jlnew">新しく始める（2〜8人）</button><button class="b2" data-k="host">部屋をつくる</button><button class="b2" data-k="join">部屋に入る</button>':'<button class="b1" data-k="local">ふたりで遊ぶ</button><button class="b1" data-k="cpu">CPUと対戦</button><button class="b2" data-k="host">部屋をつくる</button><button class="b2" data-k="join">部屋に入る</button>')+'</div>'+(getLast()&&!G?'<button class="b1 rule-link" data-k="rjgo">対戦中の部屋にもどる</button>':'')+'<button class="b2 rule-link" data-k="rules">ルールを見る</button>',
     cpu:'<h2 id="m0"></h2><p>'+(K||PP?'あなたの手番':'あなたの石')+'</p><div class="seg"><button data-k="c1" aria-pressed="'+(cpuCol===1)+'">'+c12[0]+'</button><button data-k="c2" aria-pressed="'+(cpuCol===2)+'">'+c12[1]+'</button></div><p>CPUの強さ</p><button class="b1" data-k="lv0">よわい</button><button class="b1" data-k="lv1">ふつう</button><button class="b1" data-k="lv2">つよい</button><button class="b2" data-k="title">もどる</button>',
     'wait-host':'<h2>部屋をつくりました</h2><p id="m2"></p><div class="big" id="m1"></div><canvas id="qr" width="180" height="180" aria-label="招待のQRコード"></canvas><p id="qrt">相手のスマホのカメラで読み取ると、そのまま入れます</p><a class="bl" id="line" target="_blank" rel="noopener">LINEで招待する</a><button class="b2" data-k="copy">招待リンクをコピー</button><input id="url" readonly aria-label="招待リンク"><div class="tips"><p>相手は「部屋に入る」の一覧から入れます</p><p>この画面のまま待ってください</p></div><button class="b2" data-k="title">やめる</button>',
     mkroom:'<h2>部屋をつくる</h2><p>部屋の名前（空欄でもOK）</p><input id="rname" list="rnames" maxlength="10" autocomplete="off" placeholder="例：パパ"><datalist id="rnames"></datalist><button class="b1" data-k="mk">つくる</button><button class="b2" data-k="title">もどる</button>',
-    join:'<h2>部屋に入る</h2><p>あいている部屋（タップで入る）</p><div class="rooms" id="rooms"></div><p id="m1">部屋番号で入る（6けた）</p><input id="code" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000"><button class="b1" data-k="go">入る</button><button class="b2" data-k="title">もどる</button>',
+    join:'<h2>部屋に入る</h2><p>あなたの名前（人生すごろくで使います・空欄でもOK）</p><input id="jname" list="rnames" maxlength="8" autocomplete="off" placeholder="例：ひなた"><datalist id="rnames"></datalist><p>あいている部屋（タップで入る）</p><div class="rooms" id="rooms"></div><p id="m1">部屋番号で入る（6けた）</p><input id="code" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000"><button class="b1" data-k="go">入る</button><button class="b2" data-k="title">もどる</button>',
+    jlwait:'<h2>人生すごろくの部屋</h2><p>この番号かリンクを、いっしょに遊ぶ人に送ってください</p><div class="big" id="m1"></div><canvas id="qr" width="180" height="180" aria-label="招待のQRコード"></canvas><p id="qrt">スマホのカメラで読み取ると、そのまま入れます</p><a class="bl" id="line" target="_blank" rel="noopener">LINEで招待する</a><button class="b2" data-k="copy">招待リンクをコピー</button><input id="url" readonly aria-label="招待リンク"><p>はじめ方</p><div class="seg"><button id="jwnew" data-k="jwnew" aria-pressed="true">新しく始める</button><button id="jwres" data-k="jwres" aria-pressed="false">セーブの続きから</button></div><p class="jwinfo" id="jwinfo"></p><p>あそぶ人数</p><div class="seg nseg">'+[2,3,4,5,6,7,8].map(n=>'<button data-k="jwN'+n+'" aria-pressed="'+(jn&&jn.n===n)+'">'+n+'</button>').join('')+'</div><div class="jls" id="jls"></div><div class="tips"><p>あいている席は、はじめるとCPUになります</p><p>続きからのときは、あいている席の「すわる」で自分の席を変えられます</p></div><button class="b1" data-k="jwgo">はじめる</button><button class="b2" data-k="title">やめる</button>',
+    jlwaitg:'<h2>つながりました</h2><p id="m1"></p><div class="jls" id="jls"></div><p>名前を変える</p><input id="jname" maxlength="8" autocomplete="off"><button class="b2" data-k="jnm">この名前にする</button><div class="tips"><p>部屋をつくった人が「はじめる」を押すと始まります</p></div><button class="b2" data-k="title">部屋から出る</button>',
+    rejoin:'<h2>対戦のとちゅうです</h2><p id="m1"></p><button class="b1" data-k="rjgo">部屋にもどる</button><button class="b2" data-k="rjno">もどらない</button>',
     connecting:'<h2>接続しています…</h2><button class="b2" data-k="title">やめる</button>',
     result:'<h2 id="m0"></h2><div id="m1"></div><button class="b1" data-k="again">もう一回</button><button class="b2" data-k="board">盤面を見る</button><button class="b2" data-k="title">メニューへ</button>',
     quit:'<h2 id="m0"></h2><button class="b1" data-k="quit-yes" id="qy"></button><button class="b2" data-k="board">つづける</button><button class="b2" data-k="rules">ルールを見る</button>',
     promo:'<h2>成りますか？</h2><button class="b1" data-k="pr1">成る</button><button class="b2" data-k="pr0">成らない</button><button class="b2" data-k="prc">選びなおす</button>',
     cpromo:'<h2>ポーンの昇格</h2><p>何に変えますか？</p><button class="b1" data-k="cpr1">クイーン</button><button class="b2" data-k="cpr2">ルーク</button><button class="b2" data-k="cpr3">ビショップ</button><button class="b2" data-k="cpr4">ナイト</button><button class="b2" data-k="prc">選びなおす</button>',
-    jlsetup:'<h2>人生すごろく</h2><p>あそぶ人数</p><div class="seg">'+[2,3,4].map(n=>'<button data-k="jlN'+n+'" aria-pressed="'+(jlSet.n===n)+'">'+n+'人</button>').join('')+'</div><div class="jls" id="jls"></div><datalist id="jlnames"></datalist><button class="b1" data-k="jlgo">はじめる</button><button class="b2" data-k="title">もどる</button>',
+    jlsetup:'<h2>人生すごろく</h2><p>あそぶ人数</p><div class="seg nseg">'+[2,3,4,5,6,7,8].map(n=>'<button data-k="jlN'+n+'" aria-pressed="'+(jlSet.n===n)+'">'+n+'</button>').join('')+'</div><div class="jls" id="jls"></div><datalist id="jlnames"></datalist><button class="b1" data-k="jlgo">はじめる</button><button class="b2" data-k="title">もどる</button>',
     jlresume:'<h2>つづきから</h2><p id="m1"></p><div class="jls" id="jls"></div><button class="b1" data-k="jlrgo">つづける</button><button class="b2" data-k="jlnew">新しく始める</button><button class="b2" data-k="title">もどる</button>',
     jlch:'<canvas id="lifeChoiceArt" width="220" height="220" aria-hidden="true"></canvas><h2 id="m0"></h2><p id="m1"></p><div id="jcs" style="display:flex;flex-direction:column;gap:8px;width:100%;align-items:center"></div>',
     rules:'<h2 id="m0"></h2><div class="rule" id="rl"></div><button class="b1" data-k="rback">もどる</button>',
@@ -1387,8 +1569,11 @@ function screen(k,msg){
   if(k==='cpu')m0.textContent=NAME[game]+(game==='hs'?'（'+HSR[hsRule]+'・隅取り'+(hsCorner?'あり':'なし')+'）':'')+'：CPUと対戦';
   if(k==='wait-host'){m1.textContent=room;$('m2').textContent=NAME[game]+(game==='hs'?'（'+HSR[hsRule]+'・隅取り'+(hsCorner?'あり':'なし')+'）':'')+'の部屋です。この番号かリンクを友だちに送ってください';
     const u=inviteUrl();$('url').value=u;drawQR(u);$('line').href='https://line.me/R/share?text='+encodeURIComponent(NAME[game]+'で対戦しよう！\n'+u)}
-  if(k==='join'){if(msg)m1.textContent=msg;$('code').value=room;renderRooms()}
-  if(k==='mkroom'){$('rname').value=myName;const dl=$('rnames');let ns=[];try{ns=JSON.parse(ls('bg-names','[]'))}catch(e){}if(Array.isArray(ns))for(const n of ns.slice(0,8)){if(typeof n!=='string')continue;const o=document.createElement('option');o.value=n;dl.appendChild(o)}}
+  if(k==='join'){if(msg)m1.textContent=msg;$('code').value=room;$('jname').value=myName;nameList($('rnames'));renderRooms()}
+  if(k==='jlwait'&&jn){m1.textContent=room;const u=inviteUrl();$('url').value=u;drawQR(u);$('line').href='https://line.me/R/share?text='+encodeURIComponent('人生すごろくで遊ぼう！\n'+u);jlRefresh()}
+  if(k==='jlwaitg'&&jn){m1.textContent='あなたは'+jn.seat+'番の席です';$('jname').value=myName;jlRefresh()}
+  if(k==='rejoin'){const o=getLast();if(!o){screen('title');return}m1.textContent=NAME[o.gm]+'の部屋（'+o.room+'）にもどって、続きを遊べます。'}
+  if(k==='mkroom'){$('rname').value=myName;nameList($('rnames'))}
   if(k==='err')m1.textContent=msg||'';
   if(k==='rules'){const gm=G?G.gm:game;m0.textContent=NAME[gm]+'のルール';$('rl').innerHTML=rulesHtml(gm);ov.scrollTop=0}
   if(k==='result'){const w=G.win;let t;
@@ -1410,7 +1595,7 @@ function screen(k,msg){
   if(k==='jlch'&&G&&G.gm==='jl'){const s=G.st,T2={lane:'分かれ道！どっちへ進む？',job:'職業をえらぼう',house:'家を買う？',lotto:'宝くじを買う？'};m0.textContent=T2[s.ph]||'えらんでください';
     m1.textContent=s.pl[G.turn].name+'さんの番（所持金 '+fmtYen(s.pl[G.turn].money)+'）';const el=$('jcs'),art=$('lifeChoiceArt');if(art&&art.getContext){const acx=art.getContext('2d');acx.clearRect(0,0,220,220);lifeIcon(acx,{lane:'again',job:'job',house:'house',lotto:'lotto'}[s.ph]||'goal',110,110,184)}
     (s.pend?s.pend.opts:[]).forEach((t,i)=>{const b=document.createElement('button');b.className=i?'b2':'b1';b.dataset.k='jc'+i;b.textContent=t;el.appendChild(b)})}
-  if(k==='quit'){const net=G&&G.mode==='net'&&!G.over;m0.textContent=net?'投了しますか？':G&&G.gm==='jl'?'保存して終了しますか？':'対局をやめますか？';$('qy').textContent=net?'投了する':G&&G.gm==='jl'?'保存して終了':'やめる'}
+  if(k==='quit'){const net=G&&G.mode==='net'&&!G.over;if(net&&G.gm==='jl'){m0.textContent=isHost?'部屋を終わりにしますか？（みんなの対局も終わります）':'部屋から抜けますか？（あなたの番はCPUが進めます）';$('qy').textContent=isHost?'終わりにする':'抜ける';return}m0.textContent=net?'投了しますか？':G&&G.gm==='jl'?'保存して終了しますか？':'対局をやめますか？';$('qy').textContent=net?'投了する':G&&G.gm==='jl'?'保存して終了':'やめる'}
 }
 ov.addEventListener('click',e=>{
   const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;ac();
@@ -1420,12 +1605,12 @@ ov.addEventListener('click',e=>{
   else if(/^cpr[1-4]$/.test(k)){const want=+k[3],m=G&&G.pp?G.pp.find(x=>(x&7)===want):undefined;ov.hidden=true;if(G){G.pp=null;if(m!==undefined&&human())play(m);else{G.sel=-1;ui()}}}
   else if(k==='jlnew'){jlRes=null;screen('jlsetup')}
   else if(k==='jlcont'){jlRes=null;screen('jlresume')}
-  else if(/^jlN[234]$/.test(k)){jlReadNames();jlSet.n=+k[3];screen('jlsetup')}
-  else if(/^jt[0-3]$/.test(k)){jlReadNames();const st=jlSet.seats[+k[2]];st.cpu=!st.cpu;screen('jlsetup')}
+  else if(/^jlN[2-8]$/.test(k)){jlReadNames();jlSet.n=+k[3];screen('jlsetup')}
+  else if(/^jt[0-7]$/.test(k)){jlReadNames();const st=jlSet.seats[+k[2]];st.cpu=!st.cpu;screen('jlsetup')}
   else if(k==='jlgo'){if(jlLoad()&&!confirm('保存中のすごろくを上書きして、新しく始めますか？'))return;jlReadNames();lset('bg-jlseats',JSON.stringify(jlSet));let ns=[];try{ns=JSON.parse(ls('bg-jlnames','[]'))}catch(e){}if(!Array.isArray(ns))ns=[];
     for(const st of jlSet.seats.slice(0,jlSet.n))if(st.name&&!st.cpu)ns=[st.name,...ns.filter(n=>n!==st.name)];lset('bg-jlnames',JSON.stringify(ns.slice(0,10)));
     hangup();newGame('jl','local',{seats:jlSet.seats.slice(0,jlSet.n).map(x=>({name:x.name||'ななし',cpu:x.cpu}))})}
-  else if(/^jq[1-4]$/.test(k)&&jlRes){const pl=jlRes.st.pl[+k[2]];if(pl){pl.cpu=!pl.cpu;screen('jlresume')}}
+  else if(/^jq[1-8]$/.test(k)&&jlRes){const pl=jlRes.st.pl[+k[2]];if(pl){pl.cpu=!pl.cpu;screen('jlresume')}}
   else if(k==='jlrgo'&&jlRes){const o=jlRes;jlRes=null;hangup();newGame('jl','local',{resume:o})}
   else if(/^jc[0-3]$/.test(k)){ov.hidden=true;if(G&&G.gm==='jl'&&human())play(10+(+k[2]))}
   else if(k==='cn1'||k==='cn0'){hsCorner=k==='cn1';lset('bg-hscorner',hsCorner?'1':'0');screen('title')}
@@ -1436,9 +1621,16 @@ ov.addEventListener('click',e=>{
   else if(k==='host')screen('mkroom');
   else if(k==='mk'){myName=$('rname').value.replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,10);lset('bg-name',myName);
     if(myName){let ns=[];try{ns=JSON.parse(ls('bg-names','[]'))}catch(e){}if(!Array.isArray(ns))ns=[];ns=[myName,...ns.filter(n=>n!==myName)].slice(0,8);lset('bg-names',JSON.stringify(ns))}host()}
-  else if(k==='rj'){const c=b.dataset.code;if(/^\d{6}$/.test(c)){lobbyStop();join(c)}}
+  else if(k==='rj'){const c=b.dataset.code;if(/^\d{6}$/.test(c)){readJoinName();lobbyStop();join(c)}}
+  else if(k==='rjgo'){const o=getLast();if(o){cancelThinking();resultToken++;busy=false;G=null;rejoin(o)}else screen('title')}
+  else if(k==='rjno'){clearLast();screen('title')}
+  else if((k==='jwnew'||k==='jwres')&&jn&&isHost&&!jn.started)jlSetMode(k==='jwres');
+  else if(/^jsit[0-7]$/.test(k)&&jn){const t=+k[4];if(isHost){if(!jlMoveSeat(jn.seats[jlHostIdx()],t))toast('その席はうまっています')}else pub({t:'jseat',cid:myCid,k:t})}
+  else if(/^jwN[2-8]$/.test(k)&&jn&&isHost&&!jn.started&&!jn.res){const n=+k[3];if(jn.seats.slice(n).some(Boolean)){toast('参加している人がいるので、減らせません');return}jn.n=n;jlSet.n=n;jros()}
+  else if(k==='jwgo'&&jn&&isHost&&!jn.started)jlStart();
+  else if(k==='jnm'&&jn&&!isHost){readJoinName();if(myName)pub({t:'jnm',cid:myCid,nm:myName});toast('名前を送りました')}
   else if(k==='join'){room='';screen('join')}
-  else if(k==='go')join($('code').value.trim());
+  else if(k==='go'){readJoinName();join($('code').value.trim())}
   else if(k==='title')toTitle();
   else if(k==='board'){ov.hidden=true;ui();if(G&&G.gm==='jl'&&!G.over&&G.st.ph!=='spin'&&human())screen('jlch');}
   else if(k==='rules'){rulesFrom=G&&!G.over?'game':'title';screen('rules')}
@@ -1449,10 +1641,11 @@ ov.addEventListener('click',e=>{
     const fb=()=>{try{inp.focus();inp.select();inp.setSelectionRange(0,999);document.execCommand('copy');done()}catch(_){b.textContent='下の文字を長押ししてコピー'}};
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(done,fb);else fb()}
   else if(k==='again'){
-    if(G.mode==='net'){if(!partner){screen('err','あいてとの接続が切れました。');return}again.me=true;send({t:'again',rid});b.textContent='あいてを待っています';b.disabled=true;checkAgain()}
+    if(G.mode==='net'&&G.gm==='jl'){if(isHost&&jn)jlStart();else toast('部屋をつくった人が始めるのを待っています')}
+    else if(G.mode==='net'){if(!partner){screen('err','あいてとの接続が切れました。');return}again.me=true;send({t:'again',rid});b.textContent='あいてを待っています';b.disabled=true;checkAgain()}
     else if(G.gm==='jl')newGame('jl','local',{seats:G.st.pl.slice(1).map(x=>({name:x.name,cpu:x.cpu}))});
     else if(G.mode==='cpu')newGame(G.gm,'cpu',{me:G.me,lv:G.lv});else newGame(G.gm,'local',{})}
-  else if(k==='quit-yes'){if(G&&G.mode==='net'&&!G.over){send({t:'resign',rid});G.why='投了';end(3-G.me)}else toTitle()}
+  else if(k==='quit-yes'){if(G&&G.gm==='jl'&&G.mode==='net'){toTitle()}else if(G&&G.mode==='net'&&!G.over){send({t:'resign',rid});G.why='投了';end(3-G.me)}else toTitle()}
 });
 ov.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='code')join(e.target.value.trim());if(e.key==='Enter'&&e.target.id==='rname')ov.querySelector('[data-k=mk]').click()});
 let rulesFrom='title';
@@ -1498,9 +1691,11 @@ function rulesHtml(gm){
     '<p><b>四四（しし）</b>：1手で四を2つ同時に作る形。これも両方は止められません。</p>'+
     '<p><b>長連（ちょうれん）</b>：6つ以上並ぶこと。</p>'+
     '<h3>このアプリのルール</h3><p>このアプリは、禁じ手のない「自由ルール」です。三三・四四・長連も、すべて使えます（長連も勝ち）。</p><p class="note">競技の「連珠（れんじゅ）」では、先手（黒）が有利すぎるため、黒だけ三三・四四・長連が禁じ手（反則）になっています。</p>'}
-let jlRes=null,jlSet=(()=>{let o=null;try{o=JSON.parse(ls('bg-jlseats','null'))}catch(e){}const d={n:2,seats:[{name:'あなた',cpu:false},{name:'CPU1',cpu:true},{name:'CPU2',cpu:true},{name:'CPU3',cpu:true}]};
-  if(!o||![2,3,4].includes(o.n)||!Array.isArray(o.seats)||o.seats.length!==4)return d;o.seats=o.seats.map((x,i)=>({name:typeof x.name==='string'?x.name.slice(0,8):d.seats[i].name,cpu:!!x.cpu}));return o})();
-function jlReadNames(){for(let i=0;i<4;i++){const e=$('jn'+i);if(e)jlSet.seats[i].name=e.value.replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,8)}}
+let jlRes=null,jlSet=(()=>{let o=null;try{o=JSON.parse(ls('bg-jlseats','null'))}catch(e){}const d={n:2,seats:[{name:'あなた',cpu:false}].concat([1,2,3,4,5,6,7].map(k=>({name:'CPU'+k,cpu:true})))};
+  if(!o||!(o.n>=2&&o.n<=8)||!Array.isArray(o.seats)||o.seats.length<4)return d;o.seats=d.seats.map((z,i)=>{const x=o.seats[i];return x?{name:typeof x.name==='string'?x.name.slice(0,8):z.name,cpu:!!x.cpu}:z});return o})();
+function nameList(dl){if(!dl)return;let ns=[];try{ns=JSON.parse(ls('bg-names','[]'))}catch(e){}if(Array.isArray(ns))for(const n of ns.slice(0,8)){if(typeof n!=='string')continue;const o=document.createElement('option');o.value=n;dl.appendChild(o)}}
+function readJoinName(){const e=$('jname');if(!e)return;const v=e.value.replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,10);myName=v;lset('bg-name',v);if(v){let ns=[];try{ns=JSON.parse(ls('bg-names','[]'))}catch(_){}if(!Array.isArray(ns))ns=[];lset('bg-names',JSON.stringify([v,...ns.filter(n=>n!==v)].slice(0,8)))}}
+function jlReadNames(){for(let i=0;i<8;i++){const e=$('jn'+i);if(e)jlSet.seats[i].name=e.value.replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,8)}}
 function idleDraw(){if(game==='jl')return;if(isP(game)){const S=initState(game,{});drawP(S,0);return}if(isK(game))drawK(initState(game),0);else drawEmpty(NN[game])}
 function idle(){G=null;size();idleDraw();ui()}
 function toTitle(){cancelThinking();resultToken++;busy=false;hangup();G=null;screen('title');idle()}
@@ -1531,7 +1726,8 @@ function ui(){
     else if(G.sel>80)m='持ち駒の'+KJ[G.sel-80]+'：緑のマスに打てます';
     else{const v=G.b[G.sel],t=v&15;m=pieceTxt('sg',v)+'：'+PDESC[t]}}
   if(G&&!G.over&&human()&&G.sel>=0&&PP&&PP.selMsg)m=PP.selMsg(G);
-  if(G&&gm==='jl'&&!G.over){const pl=G.st.pl[G.turn];m=jlBusy()?(G.jla?.spin?'ルーレット・移動中…':'移動中…'):pl.name+'さんの番'+(pl.cpu?'（CPU）':G.st.ph==='spin'?'　ルーレットを回してください':'　選んでください')}
+  if(G&&gm==='jl'&&!G.over){const pl=G.st.pl[G.turn],net=G.mode==='net',you=net&&G.turn===G.me&&!pl.cpu;m=jlBusy()?(G.jla?.spin?'ルーレット・移動中…':'移動中…'):(you?'あなたの番':pl.name+'さんの番')+(pl.cpu?(pl.ac?'（通信待ち・CPUが代行）':'（CPU）'):net&&!you?'':G.st.ph==='spin'?'　ルーレットを回してください':'　選んでください');
+    if(net&&G.jwait)m='送信しています…';if(net&&netDown)m='通信が切れています。再接続しています…';else if(net&&!isHost&&away)m='部屋をつくった人の通信が切れています。もどるのを待っています…'}
   if(G&&!G.over&&G.gm==='sg'&&G.chk)m='王手！ '+m;
   if(G&&!G.over&&G.gm==='ch'&&G.chk)m='チェック！ '+m;
   if(G&&!G.over&&G.mode==='net'&&away&&G.turn===G.me)m+='（あいては通信待ち）';
@@ -1543,7 +1739,7 @@ function ui(){
   $('ttl').textContent=G?NAME[G.gm]:'ボードゲーム集';
   $('turncount').textContent=G?(G.gm==='jl'?'行動 '+(G.st.actions||0)+'回':G.hist.length+'手'):' ';
   $('hint').disabled=!human()||hintPending;
-  $('quit').textContent=G&&G.over?'結果を見る':G&&G.mode==='net'?'投了':G&&G.gm==='jl'?'保存して終了':'やめる';
+  $('quit').textContent=G&&G.over?'結果を見る':G&&G.mode==='net'&&G.gm==='jl'?(isHost?'終わる':'抜ける'):G&&G.mode==='net'?'投了':G&&G.gm==='jl'?'保存して終了':'やめる';
 }
 
 /* ---- draw ---- */
@@ -1673,8 +1869,8 @@ cv.addEventListener('pointerdown',e=>{
   if(G.gm==='rv'){if(!play(i))toast('そこには置けません')}
   else{if(G.b[i])return;if(pend===i)play(i);else{pend=i;ui()}}
 });
-$('lifeFull').addEventListener('click',()=>{if(G&&G.gm==='jl'){lifeView='full';lset('bg-jl-view',lifeView);ui()}});
-$('lifeFocus').addEventListener('click',()=>{if(G&&G.gm==='jl'){lifeView='focus';lset('bg-jl-view',lifeView);ui()}});
+$('lifeFull').addEventListener('click',()=>{if(G&&G.gm==='jl'){lifeView='full';lset('bg-jl-view2',lifeView);ui()}});
+$('lifeFocus').addEventListener('click',()=>{if(G&&G.gm==='jl'){lifeView='focus';lset('bg-jl-view2',lifeView);ui()}});
 $('hint').addEventListener('click',()=>{ac();if(!human()||G.mode!=='cpu'||hintPending||!ov.hidden)return;
   const b=$('hint'),match=G;hintPending=true;b.textContent='考え中…';ui();
   searchMove(match,2,i=>{hintPending=false;b.textContent='ヒント';if(i<0||!ov.hidden){ui();return}hintI=i;hintT=performance.now();
@@ -1689,9 +1885,9 @@ $('quit').addEventListener('click',()=>{ac();if(G)screen(G.over?'result':'quit')
 $('menu').addEventListener('click',()=>{ac();if(G&&!G.over)screen('quit');else toTitle()});
 $('snd').addEventListener('click',()=>{ac();snd=!snd;lset('bg-snd',snd?'1':'0');$('snd').textContent=snd?'♪ ON':'♪ OFF';$('snd').setAttribute('aria-pressed',String(snd))});
 $('snd').textContent=snd?'♪ ON':'♪ OFF';
-addEventListener('pagehide',()=>{if(partner)pub({t:'drop'},0);else unannounce()});
+addEventListener('pagehide',()=>{if(partner||jn&&jn.started)pub({t:'drop',cid:myCid},0);else unannounce()});
 
-if(!fromHash())screen('title');
+if(!fromHash())screen(getLast()?'rejoin':'title');
 idle();requestAnimationFrame(loop);
 }
 </script>
