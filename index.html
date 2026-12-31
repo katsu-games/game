@@ -1153,7 +1153,7 @@ function jlAnimDur(S){const a=S.jla;if(!a)return 0;return (a.spin?1320:130)+Math
 function mcBusy(){return G&&G.gm==='mc'&&G.mcAnim&&performance.now()-G.mcAnim.t<G.mcAnim.dur}
 function jlBusy(){return G&&G.gm==='jl'&&G.jla&&performance.now()-G.jla.t0<jlAnimDur(G)}
 function jlSave(){if(!G||G.gm!=='jl')return;if(G.mode==='net'){if(isHost&&jn)try{if(G.over)localStorage.removeItem('bg-jl-net');else localStorage.setItem('bg-jl-net',JSON.stringify({room,st:G.st,turn:G.turn,jv:G.jv|0,gid:G.gid,seats:jn.seats.map(x=>x&&{name:x.name,cid:x.cid}),t:Date.now()}))}catch(e){}return}try{if(G.over)localStorage.removeItem('bg-jl-save');else localStorage.setItem('bg-jl-save',JSON.stringify({st:G.st,turn:G.turn,t:Date.now()}))}catch(e){}}
-function jlLoad(key){try{const o=JSON.parse(localStorage.getItem(key||'bg-jl-save')||'null'),s=o&&o.st;if(!s||!(s.n>=2&&s.n<=8)||!Array.isArray(s.pl)||s.pl.length!==s.n+1||!Array.isArray(s.segs)||s.segs.length!==6||!Array.isArray(s.fin)||!Number.isInteger(o.turn)||o.turn<1||o.turn>s.n||!['spin','lane','job','house','lotto'].includes(s.ph)||s.ph!=='spin'&&(!s.pend||!Array.isArray(s.pend.opts)))return null;
+function jlLoad(key){try{const o=JSON.parse(localStorage.getItem(key||'bg-jl-save')||'null'),s=o&&o.st;if(!s||!(s.n>=2&&s.n<=8)||!Array.isArray(s.pl)||s.pl.length!==s.n+1||!Array.isArray(s.segs)||s.segs.length!==2+4*([1,2,3].includes(s.len)?s.len:1)||!Array.isArray(s.fin)||!Number.isInteger(o.turn)||o.turn<1||o.turn>s.n||!['spin','lane','job','house','lotto'].includes(s.ph)||s.ph!=='spin'&&(!s.pend||!Array.isArray(s.pend.opts)))return null;
   for(let i=1;i<=s.n;i++){const q=s.pl[i];if(!q||typeof q.name!=='string'||!Number.isFinite(q.money)||!Number.isInteger(q.seg)||q.seg<0||q.seg>=s.segs.length||!Number.isInteger(q.idx)||q.idx<0||![0,1].includes(q.lane)||!jlSq(s,q.seg,q.idx,q.lane))return null}return o}catch(e){return null}}
 
 /* ---- game flow ---- */
@@ -1309,7 +1309,7 @@ const NLK='bg-net-last';
 function saveLast(x){if(!room)return;try{localStorage.setItem(NLK,JSON.stringify(Object.assign({room,host:isHost,gm:G?G.gm:game,pc:partnerCid,t:Date.now()},jn&&!isHost?{seat:jn.seat}:{},x||{})))}catch(e){}}
 function clearLast(){try{localStorage.removeItem(NLK)}catch(e){}}
 function getLast(){try{const o=JSON.parse(localStorage.getItem(NLK)||'null');if(o&&/^\d{6}$/.test(o.room)&&GAMES.includes(o.gm)&&Date.now()-o.t<30*60000)return o}catch(e){}return null}
-function pub(o,q){if(!cli)return;o.from=myId;try{cli.publish(topic,JSON.stringify(o),{qos:q??1})}catch(e){}}
+function pub(o,q){if(!cli)return;o.from=myId;if(jn&&isHost)o.hst=1;try{cli.publish(topic,JSON.stringify(o),{qos:q??1})}catch(e){}}
 function send(o){if(cli&&partner)pub(o,o.t==='hb'?0:1)}
 async function keepAwake(on){try{if(on&&!wl&&navigator.wakeLock&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}
   if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
@@ -1391,9 +1391,11 @@ function lost(left=false){if(!partner&&!cli)return;const jlg=!!jn;hangup();if(G&
 function host(){isHost=true;rid=0;room=String(Math.floor(100000+Math.random()*900000));screen('connecting');netStart(room,()=>{if(game==='jl'){jn={n:jlSet.n,seats:[{name:myName||'へやぬし',cid:myCid,on:true,seen:Date.now()},null,null,null,null,null,null,null],started:false,res:null};jlHostTimers();screen('jlwait')}else screen('wait-host');announce();clearInterval(annT);annT=setInterval(announce,20000)})}
 function join(code){if(!/^\d{6}$/.test(code)){screen('join','6けたの数字を入れてください');return}
   isHost=false;rid=0;room=code;screen('connecting');
-  netStart(code,()=>{const connection=cli;pub({t:'hello',cid:myCid,nm:myName});joinT=setTimeout(()=>{if(cli===connection&&!partner)pub({t:'hello',cid:myCid,nm:myName})},2500);
-    setTimeout(()=>{if(!partner&&cli===connection&&!isHost){hangup();screen('join','その部屋が見つかりません。部屋をつくった人の画面がひらいているか確かめてください')}},7000)})}
+  netStart(code,()=>{const connection=cli;pub({t:'hello',cid:myCid,nm:myName});clearInterval(rjT);rjT=setInterval(()=>{if(cli!==connection||partner||jn){if(cli===connection)clearInterval(rjT);return}pub({t:'hello',cid:myCid,nm:myName})},2500);
+    setTimeout(()=>{if(!partner&&cli===connection&&!isHost&&ov.dataset.screen==='connecting'){const h=ov.querySelector('h2');if(h){h.textContent='部屋をさがしています…';const p=document.createElement('p');p.textContent='部屋をつくった人がゲームの画面にもどると、つながります。このままお待ちください';h.after(p)}}},7000);
+    setTimeout(()=>{if(!partner&&cli===connection&&!isHost){hangup();screen('join','その部屋が見つかりません。部屋をつくった人の画面がひらいているか確かめてください')}},90000)})}
 document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&cli&&isHost&&!partner&&!(jn&&jn.started)){if(!cli.connected){try{cli.reconnect()}catch(e){}}else announce();return}
   if(document.visibilityState!=='visible'||!(partner||jn)||!G||G.mode!=='net')return;
   keepAwake(true);
   if(cli&&!cli.connected){try{cli.reconnect()}catch(e){}}else if(jn){if(isHost)jsend();else pub({t:'jsync',cid:myCid})}else send({t:'sync'});
@@ -1489,7 +1491,7 @@ function jlHostRejoin(o){const sv=jlLoad('bg-jl-net');
   netStart(room,()=>{jn={n:sv.st.n,seats:[0,1,2,3,4,5,6,7].map(k=>{const x=sv.seats[k];return x?{name:cleanName(x.name)||'?',cid:String(x.cid||''),on:x.cid===myCid,seen:Date.now()}:null}),started:true,res:null};
     newGame('jl','net',{me:jlHostIdx()+1,resume:{st:sv.st,turn:sv.turn}});G.jv=sv.jv|0;G.gid=sv.gid;jlHostTimers();jsend();jros();saveLast();toast('部屋にもどりました')})}
 function handleJ(m){
-  if(isHost){
+  if(isHost){if(m.cid===myCid)m.cid=myCid+'-2'; /* 同じスマホの別の画面から入ったときも、別の人としてあつかう */
     const si=jn.seats.findIndex(x=>x&&!jlMine(x)&&((m.cid&&x.cid===m.cid)||x.id===m.from));
     if(m.t==='hello'){
       if(si>=0){const x=jn.seats[si];x.id=m.from;pub({t:'jwel',to:m.from,seat:si+1,hc:myCid});if(!jn.started&&cleanName(m.nm))x.name=cleanName(m.nm);jlBack(si+1);jros();if(jn.started)jsend();return}
@@ -1513,7 +1515,7 @@ function handleJ(m){
       if(G.turn===si+1&&m.v===(G.jv|0)&&!pl.cpu&&G.leg.includes(m.i))play(m.i,true);else jsend()}
     return}
   /* ここから参加した人の画面 */
-  const fromHost=(m.cid&&m.cid===jn.hc)||m.from===jn.hostId;if(!fromHost)return;
+  const fromHost=(m.hst&&m.cid&&m.cid===jn.hc)||m.from===jn.hostId;if(!fromHost)return;
   if(m.from!==jn.hostId){jn.hostId=m.from;partner=m.from}
   jn.seen=Date.now();if(away){away=false;toast('部屋をつくった人がもどりました');if(G)ui()}
   if(m.t==='bye'){lost(true);return}
