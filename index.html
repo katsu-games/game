@@ -737,7 +737,7 @@ function jlBoard(s){const pick=a=>a[Math.floor(jr(s)*a.length)];const sh=a=>{for
   return segs}
 const jlLen=(s,si,lane)=>{const g2=s.segs[si];return g2.k==='m'?g2.sq.length:g2.lanes[lane].length};
 const jlSq=(s,si,i,lane)=>{const g2=s.segs[si];return g2.k==='m'?g2.sq[i]:g2.lanes[lane][i]};
-function jlNext(s,p){/* 次の手番（ゴールした人はとばす） */const n=s.n;for(let k=1;k<=n;k++){const q=(p-1+k)%n+1;if(!s.pl[q].done)return q}return p}
+function jlNext(s,p){/* 次の手番（ゴールした人はとばす）。順番ルーレットで決めた順があればその順 */const n=s.n,o=Array.isArray(s.ord)&&s.ord.length===n?s.ord:null;if(o){const i=o.indexOf(p);for(let k=1;k<=n;k++){const q=o[(i+k)%n];if(!s.pl[q].done)return q}return p}for(let k=1;k<=n;k++){const q=(p-1+k)%n+1;if(!s.pl[q].done)return q}return p}
 function jlSalary(s,pl){if(!pl.job)return 0;const r=JRAND[String(pl.job[1])];return r?jri(s,r[0],r[1]):pl.job[1]}
 function jlMove(s,p,steps,info){const pl=s.pl[p];
   while(steps>0){let si=pl.seg,i=pl.idx+1;if(i>=jlLen(s,si,pl.lane)){si++;i=0;
@@ -796,7 +796,7 @@ const LIFE_PALETTE={
 const LIFE_CACHE=new WeakMap();
 const lifeClamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let lifeView=ls('bg-jl-view2','focus')==='full'?'full':'focus';
-let jlAdv=ls('bg-jl-adv','tap')==='auto'?'auto':'tap';
+let jlAdv=ls('bg-jl-adv2','auto')==='tap'?'tap':'auto';
 function lifeGrad(c,x,y,x2,y2,stops){const z=c.createLinearGradient(x,y,x2,y2);for(const [t,col] of stops)z.addColorStop(t,col);return z}
 function lifeRound(c,x,y,w,h,r,fill,stroke=null,lw=1){c.beginPath();c.roundRect(x,y,Math.max(0,w),Math.max(0,h),Math.min(r,Math.max(0,w/2),Math.max(0,h/2)));if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke()}}
 function lifePoly(c,points,fill,stroke=null,lw=1){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke()}}
@@ -1016,7 +1016,7 @@ function lifeActorPosition(S,data,k,now){
 }
 function lifeLayout(S){const n=S.st.n;const hud=n>4?90:(n>2?104:55),footer=52;return {x:3,y:hud,w:side-6,h:Math.max(80,CH-hud-footer-3),hud,footer}}
 function lifeCamera(S,data,now,L){
-  const a=S.jla,anim=a&&now-a.t0<jlAnimDur(S),k=anim?a.p:S.turn,target=lifeActorPosition(S,data,k,now),base=Math.min(L.w/LIFE_W,L.h/LIFE_H);
+  const a=S.jla,anim=a&&now-a.t0<jlAnimDur(S),bub=S.jlb&&now-S.jlb.t0<S.jlb.dur,k=anim?a.p:bub?S.jlb.p:S.turn,target=lifeActorPosition(S,data,k,now),base=Math.min(L.w/LIFE_W,L.h/LIFE_H);
   const z=lifeView==='focus'?Math.max(base*1.7,Math.min(L.w/370,L.h/400)):LIFE_ROWS>10?Math.min(L.w/LIFE_W,L.h/908):base; /* 長いコースの「全体」は横はばに合わせ、今の人を追いかける */
   const vw=L.w/z,vh=L.h/z,wx=lifeClamp(target.x-vw/2,Math.min(0,(LIFE_W-vw)/2),Math.max(0,LIFE_W-vw)),wy=lifeClamp(target.y-vh/2,Math.min(0,(LIFE_H-vh)/2),Math.max(0,LIFE_H-vh));
   const tx=vw>=LIFE_W?L.x+(L.w-LIFE_W*z)/2:L.x-wx*z,ty=vh>=LIFE_H?L.y+(L.h-LIFE_H*z)/2:L.y-wy*z;
@@ -1024,16 +1024,16 @@ function lifeCamera(S,data,now,L){
 }
 function lifeHud(c,S,L,now){
   const s=S.st,many=s.n>4,cols=many?4:2,rowH=many?42:48,w=(side-4-cols*4)/cols,nd=lifeNodes(S);
-  for(let k=1;k<=s.n;k++){let sq='';try{sq=s.pl[k].done?'GOAL':lifeActorPosition(S,nd,k,now).node.step+'マス'}catch(e){}
+  for(let k=1;k<=s.n;k++){let sq='';const on=Array.isArray(s.ord)?(s.ord.indexOf(k)+1)+'番 ':'';try{sq=s.pl[k].done?'GOAL':lifeActorPosition(S,nd,k,now).node.step+'マス'}catch(e){}
     const pl=s.pl[k],a=S.jla,elapsed=a?now-a.t0:Infinity,acting=a&&elapsed<jlAnimDur(S)?a.p:S.turn,active=k===acting&&!S.over,money=a&&elapsed<jlAnimDur(S)-780&&Array.isArray(a.beforeMoney)?a.beforeMoney[k]:pl.money;
     const x=4+(k-1)%cols*(w+4),y=4+Math.floor((k-1)/cols)*(rowH+2),col=JCOL[k];
     if(many){lifeRound(c,x,y+1,w,rowH-1,8,'#0d2528');lifeRound(c,x,y,w,rowH-3,8,lifeGrad(c,x,y,x+w,y+rowH,[[0,active?'#365c53':'#29443f'],[1,'#173433']]),active?'#e8c47d':'#58766a',active?1.5:.8);lifeRound(c,x+4,y+6,3,rowH-15,2,col);
-      lifeText(c,k+' '+pl.name,x+11,y+11,9,active?'#fff1c4':'#dde7da',800,'left',w-44);lifeText(c,sq,x+w-5,y+11,9,'#f3d58c',900,'right',34);lifeText(c,fmtYen(money),x+11,y+26,12,money<0?'#ffb2a8':'#faf0d4',900,'left',w-14);
+      lifeText(c,(on||k+' ')+pl.name,x+11,y+11,9,active?'#fff1c4':'#dde7da',800,'left',w-44);lifeText(c,sq,x+w-5,y+11,9,'#f3d58c',900,'right',34);lifeText(c,fmtYen(money),x+11,y+26,12,money<0?'#ffb2a8':'#faf0d4',900,'left',w-14);
       if(rowH>40)lifeText(c,pl.done?'完走':pl.cpu?(pl.ac?'通信待ち':'CPU'):pl.job?pl.job[0]:'',x+w-5,y+rowH-10,7,'#b8d1c4',700,'right',w-12);continue}
     lifeRound(c,x,y+1,w,rowH-1,9,'#0d2528');
     lifeRound(c,x,y,w,rowH-3,9,lifeGrad(c,x,y,x+w,y+rowH,[[0,active?'#365c53':'#29443f'],[1,'#173433']]),active?'#e8c47d':'#58766a',active?1.5:.8);
     lifeRound(c,x+5,y+7,4,rowH-17,2,col);
-    lifeText(c,pl.name+(pl.cpu?'  CPU':''),x+15,y+12,11,active?'#fff1c4':'#dde7da',800,'left',w-66);lifeText(c,sq+(sq&&sq!=='GOAL'?'目':''),x+w-7,y+12,10,'#f3d58c',900,'right',50);
+    lifeText(c,on+pl.name+(pl.cpu?'  CPU':''),x+15,y+12,11,active?'#fff1c4':'#dde7da',800,'left',w-66);lifeText(c,sq+(sq&&sq!=='GOAL'?'目':''),x+w-7,y+12,10,'#f3d58c',900,'right',50);
     lifeText(c,fmtYen(money),x+15,y+28,16,money<0?'#ffb2a8':'#faf0d4',900,'left',w-22);
     const st=pl.done?'完走':pl.job?pl.job[0]:'職業未選択';
     lifeText(c,st,x+w-7,y+40,8,'#b8d1c4',700,'right',w-14);
@@ -1069,7 +1069,25 @@ function lifeWheel(c,S,now,L){
   lifeText(c,time>=940?an.spin:'?',cx,cy,R*.26,'#fff3c6',900);
   lifePoly(c,[[cx-12,cy-R-17],[cx+12,cy-R-17],[cx,cy-R+13]],'#fff1af','#936334',2);
   const wn=an.dspin?S.st.pl[an.dspin.who].name+'さん':'';
-  lifeText(c,time>=940?(an.wheel?'職業：'+an.wheel[an.spin-1]:an.dspin?wn+'：'+an.spin+(an.dspin.bo?'（+2で'+(an.spin+2)+'）':''):'出た目：'+an.spin):(an.wheel?'職業ルーレット':an.dspin?wn+'の対決ルーレット':'ルーレット'),cx,Math.min(L.y+L.h-10,cy+R+26),16,'#fff0be',900,'center',L.w-20);
+  lifeText(c,time>=940?(an.wheel?'職業：'+an.wheel[an.spin-1]:an.dspin?wn+'：'+an.spin+(an.dspin.bo?'（+2で'+(an.spin+2)+'）':''):'出た目：'+an.spin):(an.wheel?'職業ルーレット':an.dspin?wn+(an.dspin.kind==='order'?'の順番ルーレット':'の対決ルーレット'):'ルーレット'),cx,Math.min(L.y+L.h-10,cy+R+26),16,'#fff0be',900,'center',L.w-20);
+  c.restore()
+}
+function lifeBubble(c,S,now,L){
+  const b=S.jlb,cam=S.lifeCam;if(!b||!cam)return;const t=now-b.t0;if(t<0||t>b.dur)return;
+  const data=lifeNodes(S),pos=lifeActorPosition(S,data,b.p,now),F='"Noto Sans CJK JP","Hiragino Sans","Yu Gothic",sans-serif';
+  const px=lifeClamp(cam.tx+pos.x*cam.z,L.x+14,L.x+L.w-14),py=lifeClamp(cam.ty+pos.y*cam.z,L.y+10,L.y+L.h-10);
+  const w=Math.min(310,L.w-16),tw=w-26;c.save();c.font='800 14px '+F;const rows=[];
+  for(const ln of b.lines){let cur='';for(const ch of String(ln)){if(c.measureText(cur+ch).width>tw&&cur){rows.push(cur);cur=ch}else cur+=ch}if(cur)rows.push(cur)}
+  const show=rows.slice(0,7),h=36+show.length*20,up=py-h-34>L.y+4,by=up?py-h-30:Math.min(py+26,L.y+L.h-h-4),bx=lifeClamp(px-w/2,L.x+6,L.x+L.w-w-6);
+  const al=lifeClamp(t/180,0,1)*lifeClamp((b.dur-t)/260,0,1),sc=.86+.14*lifeClamp(t/180,0,1);
+  c.globalAlpha=al;c.translate(px,py);c.scale(sc,sc);c.translate(-px,-py);
+  c.shadowColor='#0b1f2299';c.shadowBlur=12;c.shadowOffsetY=5;
+  const tx=lifeClamp(px,bx+22,bx+w-22),bc=b.col||'#c2a46e';
+  c.beginPath();c.roundRect(bx,by,w,h,16);c.fillStyle='#fffaf0';c.fill();c.shadowBlur=0;c.shadowOffsetY=0;c.lineWidth=3;c.strokeStyle=bc;c.stroke();
+  c.beginPath();if(up){c.moveTo(tx-11,by+h-1);c.lineTo(px,py-14);c.lineTo(tx+11,by+h-1)}else{c.moveTo(tx-11,by+1);c.lineTo(px,py+12);c.lineTo(tx+11,by+1)}c.fillStyle='#fffaf0';c.fill();c.stroke();
+  c.fillRect(tx-9.5,up?by+h-4:by,19,4);
+  lifeRound(c,bx+10,by+8,w-20,20,10,b.col||'#c2a46e');lifeText(c,b.title,bx+w/2,by+18,12,'#ffffff',900,'center',w-30);
+  show.forEach((r,i)=>lifeText(c,r,bx+13,by+42+i*20,14,'#2d3930',800,'left',tw));
   c.restore()
 }
 function lifeArrival(c,S,now,L){
@@ -1109,7 +1127,7 @@ function lifeDraw(S,now){lifeDims(S.st);
   c.restore();
   if(lifeView==='focus'){const k=anim?an.p:S.turn,pl=S.st.pl[k],txt='📍 '+jlZoneName(S.st,pl.seg);c.font='800 12px sans-serif';const tw=Math.min(L.w-20,c.measureText(txt).width+22);lifeRound(c,L.x+8,L.y+8,tw,24,12,'#10302dcc','#e8c47d',1);lifeText(c,txt,L.x+8+tw/2,L.y+20,12,'#fff3cf',800,'center',tw-8)}
   lifeRound(c,L.x,L.y,L.w,L.h,8,null,'#a78652',1);
-  lifeFooter(c,S,L,now);lifeArrival(c,S,now,L);lifeWheel(c,S,now,L)
+  lifeFooter(c,S,L,now);if(jlAdv==='tap')lifeArrival(c,S,now,L);lifeBubble(c,S,now,L);lifeWheel(c,S,now,L)
 }
 function lifeTap(S,px,py){
   const cam=S.lifeCam;if(!cam)return;const {L,z,tx,ty}=cam;
@@ -1121,12 +1139,18 @@ function lifeTap(S,px,py){
 
 PG.jl={name:'人生すごろく',multi:true,cn:['','1','2','3','4'],ic:['','st c1','st c2'],
   tips:['ルーレットで進んで、お金をふやそう','毎回マスの並びがかわる・2〜8人・ネット対戦もOK'],
-  init(o){const seats=(o&&o.seats)||jlSeats||[{name:'あなた',cpu:false},{name:'CPU',cpu:true}];const s={actions:0,rs:(Math.random()*4294967296)|0,n:seats.length,pl:[null],ph:'spin',pend:null,fin:[],spin:0,log:[],len:[1,2,3].includes(o&&o.len)?o.len:(typeof jlSet!=='undefined'&&[1,2,3].includes(jlSet.len)?jlSet.len:1),duel:o&&o.duel!==undefined?!!o.duel:(typeof jlSet==='undefined'||jlSet.duel!==false)};
+  init(o){const seats=(o&&o.seats)||jlSeats||[{name:'あなた',cpu:false},{name:'CPU',cpu:true}];const s={actions:0,rs:(Math.random()*4294967296)|0,n:seats.length,pl:[null],ph:'order',pend:{opts:['ルーレットを回す'],r:{},tb:{}},ord:null,fin:[],spin:0,log:[],len:[1,2,3].includes(o&&o.len)?o.len:(typeof jlSet!=='undefined'&&[1,2,3].includes(jlSet.len)?jlSet.len:1),duel:o&&o.duel!==undefined?!!o.duel:(typeof jlSet==='undefined'||jlSet.duel!==false)};
     seats.forEach((st,k)=>s.pl.push({name:String(st.name||('プレイヤー'+(k+1))).slice(0,8),cpu:!!st.cpu,seg:0,idx:0,lane:0,laneAt:-1,money:50,job:null,house:0,pet:0,kids:0,done:false,rest:0}));
     s.segs=jlBoard(s);return s},
   clone(s){return JSON.parse(JSON.stringify(s))},
   legal(s,p){if(s.pl[p].done)return [];if(s.ph==='spin')return [0];return s.pend.opts.map((o,k)=>10+k)},
   apply(s,p,m){s.actions=(s.actions||0)+1;const pl=s.pl[p],info={path:[],log:[],p,spin:0,beforeMoney:s.pl.map(q=>q?q.money:null)},before=pl.money;
+    if(s.ph==='order'){const pe=s.pend,r=jri(s,1,10);pe.r[p]=r;pe.tb[p]=jr(s);info.spin=r;info.ordSpin=true;info.event='order';info.delta=0;info.path.push([pl.seg,pl.idx,pl.lane]);info.log.push(pl.name+'さんは '+r);
+      if(p<s.n){s.log=info.log.slice(-3);return {next:p+1,info}}
+      const ord=[];for(let k=1;k<=s.n;k++)ord.push(k);ord.sort((a,b)=>pe.r[b]-pe.r[a]||pe.tb[b]-pe.tb[a]);s.ord=ord;s.ph='spin';s.pend=null;
+      info.log.push('順番が決まりました：'+ord.map((k,i)=>(i+1)+'番 '+s.pl[k].name+'（'+pe.r[k]+'）').join('、'));
+      if(new Set(ord.map(k=>pe.r[k])).size<ord.length)info.log.push('同じ数の人は、くじで順番を決めました');
+      s.log=info.log.slice(-3);return {next:ord[0],info}}
     if(s.ph==='duel'){const pe=s.pend,first=pe.va==null,r=jri(s,1,10),bo=jlPerk(pl)==='duel'?2:0,v=r+bo;info.spin=r;info.duelSpin={who:p,r,bo};info.path.push([pl.seg,pl.idx,pl.lane]);info.event='duel';info.delta=0;
       info.log.push(pl.name+'さんのルーレット：'+r+(bo?'（'+pl.job[0]+' +2 → '+v+'）':''));
       if(first){pe.va=v;s.log=info.log.slice(-3);return {next:pe.b,info}}
@@ -1152,8 +1176,8 @@ PG.jl={name:'人生すごろく',multi:true,cn:['','1','2','3','4'],ic:['','st c
     info.delta=pl.money-before;info.event=info.sq?info.sq.t==='money'?(info.sq.v>=0?'plus':'minus'):info.sq.t:info.event||'again';return {next,info}},
   result(s){if(s.fin.length<s.n)return null;let best=-1e9,w=0,tie=false;for(let k=1;k<=s.n;k++){const v=s.pl[k].money;if(v>best){best=v;w=k;tie=false}else if(v===best)tie=true}
     return {w:tie?0:w,why:'所持金がいちばん多い人の勝ち'}},
-  after(S,r){if(!r)return;const inf=r.info;S.lifeDetail=null;S.jla={path:inf.path,p:inf.p,spin:inf.spin,t0:performance.now(),log:inf.log,delta:inf.delta||0,event:inf.event,beforeMoney:inf.beforeMoney,wheel:inf.wheel,dspin:inf.duelSpin};
-    const dur=jlAnimDur(S);setTimeout(()=>{if(G!==S)return;dirty=true;if(inf.duelEnd)sfx('win');if(inf.log.length){if(jlAdv==='tap'&&!S.over)jlMsg(S,inf);else jlPop(jlItem(S,inf))}ui();if(!S.over&&S.st.ph!=='spin'&&human()&&ov.hidden)screen('jlch')},dur);
+  after(S,r){if(!r)return;const inf=r.info;S.lifeDetail=null;S.jla={path:inf.path,p:inf.p,spin:inf.spin,t0:performance.now(),log:inf.log,delta:inf.delta||0,event:inf.event,beforeMoney:inf.beforeMoney,wheel:inf.wheel,dspin:inf.duelSpin||(inf.ordSpin?{who:inf.p,bo:0,kind:'order'}:null)};
+    const dur=jlAnimDur(S);setTimeout(()=>{if(G!==S)return;dirty=true;if(inf.duelEnd)sfx('win');if(inf.log.length){if(jlAdv==='tap'&&!S.over)jlMsg(S,inf);else jlBubble(S,inf)}ui();if(!S.over&&S.st.ph!=='spin'&&human()&&ov.hidden)screen('jlch')},dur);
     if(inf.spin)sfx('flip',4);jlSave()},
   cpuSeat(s,p){return s.pl[p]&&s.pl[p].cpu},
   cpu(s,p){if(s.ph==='spin')return 0;const pl=s.pl[p];
@@ -1180,14 +1204,15 @@ PG.jl={name:'人生すごろく',multi:true,cn:['','1','2','3','4'],ic:['','st c
     '<h3>分かれ道</h3><p>「安全な道」「のんびり道」は小さなできごと、「冒険の道」「チャレンジ道」は大きなできごと（大もうけも大損も）が多い道です。</p>'+
     '<h3>コースの長さと対決</h3><p>はじめる前に、コースの長さを「ふつう（48マス）」「ながい（96マス）」「とても長い（144マス）」から選べます。長いコースは森・谷・街・海のエリアをくり返し、2周目からはできごとの金額が大きくなります。「対決する」にすると、ほかの人がいるマスに止まったときに対決！ 止まった人、止まられた人の順に、それぞれルーレット（1〜10）を回します。大きい数を出した方が、相手から10万円（ながい20万円・とても長い30万円）もらえます。同じ数なら引き分けです。</p>'+
     '<h3>職業のとくいわざ</h3><p>会社員：給料日のマスに止まるとボーナス+10万円<br>パン屋・料理人・農家・美容師：プラスのできごとが1.5倍<br>先生：家族・お祝いでもらうお金が2倍<br>看護師・医者：マイナスのできごとが半分<br>大工：家を半額で買える<br>消防士・プロのスポーツ選手：対決のルーレットが+2<br>プログラマー：税金が半分<br>漫画家・動画配信者：宝くじが当たりやすい（2倍）<br>パイロット・宇宙飛行士：とくいわざはないけど、給料が高い</p>'+
-    '<h3>進め方</h3><p>「タップで進める」にすると、できごとのたびにお知らせが出て、読んでからタップで次へ進みます。「オート」は自動で進みます（ゆっくりめ）。はじめる前の画面か、ゲーム中の上の「タップ／オート」で切りかえられます（この端末だけの設定）。</p>'+
+    '<h3>はじめの順番</h3><p>スタートの前に、全員がルーレットを回します。大きい数の人から順番です（同じ数ならくじ）。上の名前には「1番」「2番」のように順番が出ます。</p>'+
+    '<h3>進め方</h3><p>「オート」（最初の設定）は、できごとがマップのコマのそばに吹き出しで出て、読める時間がたつと自動で次の人へ進みます。「タップで進める」は、できごとのたびに真ん中にお知らせが出て、タップで次へ進みます。はじめる前の画面か、ゲーム中の上の「タップ／オート」で切りかえられます（この端末だけの設定）。</p>'+
     '<h3>ネット対戦（最大8人）</h3><p>「部屋をつくる」で部屋をつくり、部屋番号・招待リンク・QRコードで仲間を呼べます。あいている席は、はじめるとCPUになります。通信が切れた人の番はCPUが代わりに進め、もどると元にもどります。ページを閉じてしまっても、30分以内ならメニューの「対戦中の部屋にもどる」で続きにもどれます。</p>'+
     '<h3>セーブ</h3><p>1手ごとに自動で保存されます。メニューの「つづきから」で再開でき、そのときいない人はCPUにできます。</p>'}};
 function jlAnimDur(S){const a=S.jla;if(!a)return 0;return (a.spin?1320:130)+Math.max(0,a.path.length-1)*180+780}
 function mcBusy(){return G&&G.gm==='mc'&&G.mcAnim&&performance.now()-G.mcAnim.t<G.mcAnim.dur}
 function jlBusy(){return G&&G.gm==='jl'&&G.jla&&performance.now()-G.jla.t0<jlAnimDur(G)}
 function jlSave(){if(!G||G.gm!=='jl')return;if(G.mode==='net'){if(isHost&&jn)try{if(G.over)localStorage.removeItem('bg-jl-net');else localStorage.setItem('bg-jl-net',JSON.stringify({room,st:G.st,turn:G.turn,jv:G.jv|0,gid:G.gid,seats:jn.seats.map(x=>x&&{name:x.name,cid:x.cid}),t:Date.now()}))}catch(e){}return}try{if(G.over)localStorage.removeItem('bg-jl-save');else localStorage.setItem('bg-jl-save',JSON.stringify({st:G.st,turn:G.turn,t:Date.now()}))}catch(e){}}
-function jlLoad(key){try{const o=JSON.parse(localStorage.getItem(key||'bg-jl-save')||'null'),s=o&&o.st;if(!s||!(s.n>=2&&s.n<=8)||!Array.isArray(s.pl)||s.pl.length!==s.n+1||!Array.isArray(s.segs)||s.segs.length!==2+4*([1,2,3].includes(s.len)?s.len:1)||!Array.isArray(s.fin)||!Number.isInteger(o.turn)||o.turn<1||o.turn>s.n||!['spin','lane','job','house','lotto','duel'].includes(s.ph)||s.ph==='duel'&&!(s.pend&&s.pend.a>=1&&s.pend.a<=s.n&&s.pend.b>=1&&s.pend.b<=s.n)||s.ph!=='spin'&&(!s.pend||!Array.isArray(s.pend.opts)))return null;
+function jlLoad(key){try{const o=JSON.parse(localStorage.getItem(key||'bg-jl-save')||'null'),s=o&&o.st;if(!s||!(s.n>=2&&s.n<=8)||!Array.isArray(s.pl)||s.pl.length!==s.n+1||!Array.isArray(s.segs)||s.segs.length!==2+4*([1,2,3].includes(s.len)?s.len:1)||!Array.isArray(s.fin)||!Number.isInteger(o.turn)||o.turn<1||o.turn>s.n||!['spin','lane','job','house','lotto','duel','order'].includes(s.ph)||s.ph==='duel'&&!(s.pend&&s.pend.a>=1&&s.pend.a<=s.n&&s.pend.b>=1&&s.pend.b<=s.n)||s.ph!=='spin'&&(!s.pend||!Array.isArray(s.pend.opts)))return null;
   for(let i=1;i<=s.n;i++){const q=s.pl[i];if(!q||typeof q.name!=='string'||!Number.isFinite(q.money)||!Number.isInteger(q.seg)||q.seg<0||q.seg>=s.segs.length||!Number.isInteger(q.idx)||q.idx<0||![0,1].includes(q.lane)||!jlSq(s,q.seg,q.idx,q.lane))return null}return o}catch(e){return null}}
 
 /* ---- game flow ---- */
@@ -1286,10 +1311,10 @@ function maybeCpu(){
   if(!G||G.over)return;if(G.mode==='net'&&G.gm==='jl'&&!isHost)return;const jlc=G.gm==='jl'&&PG.jl.cpuSeat(G.st,G.turn);
   if(!jlc&&(G.mode!=='cpu'||G.turn===G.me))return;
   busy=true;ui();const match=G,wait=G.gm==='jl'&&G.jla?Math.max(0,jlAnimDur(G)-(performance.now()-G.jla.t0)):G.gm==='mc'&&G.mcAnim?Math.max(0,G.mcAnim.dur-(performance.now()-G.mcAnim.t)):0;
-  const commit=i=>{if(G!==match||match.over)return;if(!ov.hidden){cpuT=setTimeout(()=>commit(i),150);return}
+  const commit=i=>{if(G!==match||match.over)return;if(!ov.hidden||jlBubOn()){cpuT=setTimeout(()=>commit(i),150);return}
     busy=false;if(i>=0&&play(i))return;ui()};
-  const start=()=>{if(G!==match||match.over)return;if(!ov.hidden){cpuT=setTimeout(start,150);return}searchMove(match,match.lv,commit)};
-  cpuT=setTimeout(start,(G.gm==='jl'?(jlAdv==='auto'?1700:360):350+Math.random()*300)+wait);
+  const start=()=>{if(G!==match||match.over)return;if(!ov.hidden||jlBubOn()){cpuT=setTimeout(start,150);return}searchMove(match,match.lv,commit)};
+  cpuT=setTimeout(start,(G.gm==='jl'?(jlAdv==='auto'?700:360):350+Math.random()*300)+wait);
 }
 
 /* ---- CPU: リバーシ ---- */
@@ -1606,7 +1631,7 @@ function screen(k,msg){
     quit:'<h2 id="m0"></h2><button class="b1" data-k="quit-yes" id="qy"></button><button class="b2" data-k="board">つづける</button><button class="b2" data-k="rules">ルールを見る</button>',
     promo:'<h2>成りますか？</h2><button class="b1" data-k="pr1">成る</button><button class="b2" data-k="pr0">成らない</button><button class="b2" data-k="prc">選びなおす</button>',
     cpromo:'<h2>ポーンの昇格</h2><p>何に変えますか？</p><button class="b1" data-k="cpr1">クイーン</button><button class="b2" data-k="cpr2">ルーク</button><button class="b2" data-k="cpr3">ビショップ</button><button class="b2" data-k="cpr4">ナイト</button><button class="b2" data-k="prc">選びなおす</button>',
-    jlsetup:'<h2>人生すごろく</h2><p>コースの長さ（4人で遊んだときの目安）</p><div class="seg">'+[[1,'ふつう','48マス・約15分'],[2,'ながい','96マス・約30分'],[3,'とても長い','144マス・約50分']].map(([v,t,d])=>'<button data-k="jlL'+v+'" aria-pressed="'+(jlSet.len===v)+'">'+t+'<small style="display:block;font-size:10px;font-weight:600;opacity:.8">'+d+'</small></button>').join('')+'</div><p>同じマスに止まったら</p><div class="seg"><button data-k="jlD1" aria-pressed="'+(jlSet.duel!==false)+'">対決する</button><button data-k="jlD0" aria-pressed="'+(jlSet.duel===false)+'">対決しない</button></div><p>進め方（できごとの表示）</p><div class="seg"><button data-k="jlA1" aria-pressed="'+(jlAdv==='tap')+'">タップで進める</button><button data-k="jlA0" aria-pressed="'+(jlAdv==='auto')+'">オート</button></div><p>あそぶ人数</p><div class="seg nseg">'+[2,3,4,5,6,7,8].map(n=>'<button data-k="jlN'+n+'" aria-pressed="'+(jlSet.n===n)+'">'+n+'</button>').join('')+'</div><div class="jls" id="jls"></div><datalist id="jlnames"></datalist><button class="b1" data-k="jlgo">はじめる</button><button class="b2" data-k="title">もどる</button>',
+    jlsetup:'<h2>人生すごろく</h2><p>コースの長さ（4人で遊んだときの目安）</p><div class="seg">'+[[1,'ふつう','48マス・約15分'],[2,'ながい','96マス・約30分'],[3,'とても長い','144マス・約50分']].map(([v,t,d])=>'<button data-k="jlL'+v+'" aria-pressed="'+(jlSet.len===v)+'">'+t+'<small style="display:block;font-size:10px;font-weight:600;opacity:.8">'+d+'</small></button>').join('')+'</div><p>同じマスに止まったら</p><div class="seg"><button data-k="jlD1" aria-pressed="'+(jlSet.duel!==false)+'">対決する</button><button data-k="jlD0" aria-pressed="'+(jlSet.duel===false)+'">対決しない</button></div><p>進め方（できごとの表示）</p><div class="seg"><button data-k="jlA1" aria-pressed="'+(jlAdv==='tap')+'">タップで進める</button><button data-k="jlA0" aria-pressed="'+(jlAdv==='auto')+'">オート（吹き出し）</button></div><p>あそぶ人数</p><div class="seg nseg">'+[2,3,4,5,6,7,8].map(n=>'<button data-k="jlN'+n+'" aria-pressed="'+(jlSet.n===n)+'">'+n+'</button>').join('')+'</div><div class="jls" id="jls"></div><datalist id="jlnames"></datalist><button class="b1" data-k="jlgo">はじめる</button><button class="b2" data-k="title">もどる</button>',
     jlresume:'<h2>つづきから</h2><p id="m1"></p><div class="jls" id="jls"></div><button class="b1" data-k="jlrgo">つづける</button><button class="b2" data-k="jlnew">新しく始める</button><button class="b2" data-k="title">もどる</button>',
     jlch:'<canvas id="lifeChoiceArt" width="220" height="220" aria-hidden="true"></canvas><h2 id="m0"></h2><p id="m1"></p><div id="jcs" style="display:flex;flex-direction:column;gap:8px;width:100%;align-items:center"></div>',
     jlmsg:'<canvas id="lifeChoiceArt" class="small" width="220" height="220" aria-hidden="true"></canvas><h2 id="m0"></h2><p id="m1"></p><div id="jml" class="jlmlog"></div><button class="b1" data-k="jmok">つぎへ</button><p id="jmn" class="jmn"></p>',
@@ -1644,11 +1669,12 @@ function screen(k,msg){
       r.innerHTML='<span class="jld" style="background:'+JCOL[i]+'"></span><span class="jln"></span><button data-k="jq'+i+'" class="jlt'+(pl.cpu?' on':'')+'">'+(pl.cpu?'CPU':'ひと')+'</button>';r.querySelector('.jln').textContent=pl.name+'　'+fmtYen(pl.money)+(pl.done?'（ゴール）':'');el.appendChild(r)}}
   if(k==='jlmsg'&&G&&G.gm==='jl'&&jlMQ.length){const it=jlMQ[0];m0.textContent=it.title;m1.textContent=it.sub;const el=$('jml');for(const t of it.lines){const d=document.createElement('div');d.textContent=t;el.appendChild(d)}
     $('jmn').textContent=jlMQ.length>1?'あと'+(jlMQ.length-1)+'件':'画面のどこをタップしても次へ進みます';const art=$('lifeChoiceArt');if(art&&art.getContext){const acx=art.getContext('2d');acx.clearRect(0,0,220,220);try{lifeIcon(acx,it.icon||'goal',110,110,184)}catch(e){}}}
-  if(k==='jlch'&&G&&G.gm==='jl'){const s=G.st,T2={lane:'分かれ道！どっちへ進む？',job:s.pend&&s.pend.wheel?'職業ルーレット':'職業をえらぼう',house:'家を買う？',lotto:'宝くじを買う？',duel:'⚔ 対決！'};m0.textContent=T2[s.ph]||'えらんでください';
+  if(k==='jlch'&&G&&G.gm==='jl'){const s=G.st,T2={lane:'分かれ道！どっちへ進む？',job:s.pend&&s.pend.wheel?'職業ルーレット':'職業をえらぼう',house:'家を買う？',lotto:'宝くじを買う？',duel:'⚔ 対決！',order:'順番を決めよう'};m0.textContent=T2[s.ph]||'えらんでください';
     m1.textContent=s.pl[G.turn].name+'さんの番（所持金 '+fmtYen(s.pl[G.turn].money)+'）';
     if(s.ph==='job'&&s.pend&&s.pend.wheel)m1.textContent=s.pl[G.turn].name+'さん、ルーレットで職業が決まります。職業ごとに給料と「とくいわざ」がちがいます';
+    if(s.ph==='order'&&s.pend){const done=Object.keys(s.pend.r).map(k=>s.pl[k].name+' '+s.pend.r[k]);m1.textContent=s.pl[G.turn].name+'さん、ルーレットを回してください。大きい数の人から順番にスタートします'+(done.length?'（'+done.join('・')+'）':'')}
     if(s.ph==='duel'&&s.pend){const A=s.pl[s.pend.a],B=s.pl[s.pend.b];m1.textContent=A.name+'さん 対 '+B.name+'さん　大きい数を出した方が'+fmtYen(s.pend.stake)+'もらえます。'+(s.pend.va!=null?A.name+'さんは '+s.pend.va+'。':'')+s.pl[G.turn].name+'さん、ルーレットを回してください'}
-    const el=$('jcs'),art=$('lifeChoiceArt');if(art&&art.getContext){const acx=art.getContext('2d');acx.clearRect(0,0,220,220);lifeIcon(acx,{lane:'again',job:'job',house:'house',lotto:'lotto',duel:'gift'}[s.ph]||'goal',110,110,184)}
+    const el=$('jcs'),art=$('lifeChoiceArt');if(art&&art.getContext){const acx=art.getContext('2d');acx.clearRect(0,0,220,220);lifeIcon(acx,{lane:'again',job:'job',house:'house',lotto:'lotto',duel:'gift',order:'again'}[s.ph]||'goal',110,110,184)}
     (s.pend?s.pend.opts:[]).forEach((t,i)=>{const b=document.createElement('button');b.className=i?'b2':'b1';b.dataset.k='jc'+i;b.textContent=t;el.appendChild(b)})}
   if(k==='quit'){const net=G&&G.mode==='net'&&!G.over;if(net&&G.gm==='jl'){m0.textContent=isHost?'部屋を終わりにしますか？（みんなの対局も終わります）':'部屋から抜けますか？（あなたの番はCPUが進めます）';$('qy').textContent=isHost?'終わりにする':'抜ける';return}m0.textContent=net?'投了しますか？':G&&G.gm==='jl'?'保存して終了しますか？':'対局をやめますか？';$('qy').textContent=net?'投了する':G&&G.gm==='jl'?'保存して終了':'やめる'}
 }
@@ -1664,7 +1690,7 @@ ov.addEventListener('click',e=>{
   else if(k==='jlnew'){jlRes=null;screen('jlsetup')}
   else if(k==='jlcont'){jlRes=null;screen('jlresume')}
   else if(/^jlN[2-8]$/.test(k)){jlReadNames();jlSet.n=+k[3];screen('jlsetup')}
-  else if(/^jlL[123]$/.test(k)||/^jlD[01]$/.test(k)||/^jlA[01]$/.test(k)){if(ov.dataset.screen==='jlsetup')jlReadNames();if(k[2]==='L')jlSet.len=+k[3];else if(k[2]==='D')jlSet.duel=k[3]==='1';else{jlAdv=k[3]==='1'?'tap':'auto';lset('bg-jl-adv',jlAdv)}lset('bg-jlseats',JSON.stringify(jlSet));screen(ov.dataset.screen==='jlwait'?'jlwait':'jlsetup')}
+  else if(/^jlL[123]$/.test(k)||/^jlD[01]$/.test(k)||/^jlA[01]$/.test(k)){if(ov.dataset.screen==='jlsetup')jlReadNames();if(k[2]==='L')jlSet.len=+k[3];else if(k[2]==='D')jlSet.duel=k[3]==='1';else{jlAdv=k[3]==='1'?'tap':'auto';lset('bg-jl-adv2',jlAdv)}lset('bg-jlseats',JSON.stringify(jlSet));screen(ov.dataset.screen==='jlwait'?'jlwait':'jlsetup')}
   else if(/^jt[0-7]$/.test(k)){jlReadNames();const st=jlSet.seats[+k[2]];st.cpu=!st.cpu;screen('jlsetup')}
   else if(k==='jlgo'){if(jlLoad()&&!confirm('保存中のすごろくを上書きして、新しく始めますか？'))return;jlReadNames();lset('bg-jlseats',JSON.stringify(jlSet));let ns=[];try{ns=JSON.parse(ls('bg-jlnames','[]'))}catch(e){}if(!Array.isArray(ns))ns=[];
     for(const st of jlSet.seats.slice(0,jlSet.n))if(st.name&&!st.cpu)ns=[st.name,...ns.filter(n=>n!==st.name)];lset('bg-jlnames',JSON.stringify(ns.slice(0,10)));
@@ -1767,10 +1793,13 @@ addEventListener('hashchange',fromHash);
 let tT=null;function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),ms||1600)}
 /* 人生すごろく：タップで進めるモードのお知らせ（読んでからタップで次へ） */
 let jlMQ=[];
-function jlItem(S,inf){const pl=S.st.pl[inf.p];const du=inf.duelStart||inf.duelSpin;return {title:du?'⚔ 対決！':inf.wheel?'職業ルーレット':inf.choice?pl.name+'さんの選択':pl.name+'さん',sub:inf.duelSpin||inf.wheel?pl.name+'さん':inf.spin?'出た目：'+inf.spin:'',lines:inf.log.slice(),icon:du?'gift':inf.wheel?'job':inf.event,col:JCOL[inf.p]||'#c2a46e'}}
+function jlItem(S,inf){const pl=S.st.pl[inf.p];const du=inf.duelStart||inf.duelSpin;return {title:du?'⚔ 対決！':inf.ordSpin?'順番ルーレット':inf.wheel?'職業ルーレット':inf.choice?pl.name+'さんの選択':pl.name+'さん',sub:inf.duelSpin||inf.wheel||inf.ordSpin?pl.name+'さん':inf.spin?'出た目：'+inf.spin:'',lines:inf.log.slice(),icon:du?'gift':inf.wheel?'job':inf.ordSpin?'again':inf.event,col:JCOL[inf.p]||'#c2a46e'}}
 function jlMsg(S,inf){const it=jlItem(S,inf);
   if(ov.hidden){jlMQ=[it];screen('jlmsg')}else if(ov.dataset.screen==='jlmsg'){jlMQ.push(it);$('jmn')&&($('jmn').textContent='あと'+(jlMQ.length-1)+'件')}else jlPop(it)}
 /* オートのとき：真ん中にカードを出して、しばらくしたら消す */
+/* オート：マップ上のコマのそばに吹き出しを出す。読める時間だけ出して、次の人へ */
+function jlBubble(S,inf){const it=jlItem(S,inf);S.jlb={p:inf.p,title:it.title+(it.sub?'　'+it.sub:''),lines:it.lines,t0:performance.now(),dur:Math.min(5600,2000+it.lines.length*1100),col:it.col};dirty=true}
+function jlBubOn(){return !!(G&&G.gm==='jl'&&G.jlb&&performance.now()-G.jlb.t0<G.jlb.dur)}
 let jlPopT=null;function jlPop(it){const e=$('jlpop');if(!e)return;e.innerHTML='';e.style.borderColor=it.col;const h=document.createElement('h3');h.textContent=it.title+(it.sub?'　'+it.sub:'');e.appendChild(h);
   for(const t of it.lines){const d=document.createElement('div');d.textContent=t;e.appendChild(d)}e.classList.add('on');clearTimeout(jlPopT);jlPopT=setTimeout(()=>e.classList.remove('on'),Math.min(5000,1600+it.lines.length*900))}
 function jlMsgNext(){jlMQ.shift();if(jlMQ.length&&G&&!G.over){screen('jlmsg');return}jlMQ=[];ov.hidden=true;ui();if(G&&G.gm==='jl'&&!G.over&&G.st.ph!=='spin'&&human()&&!jlBusy())screen('jlch');}
@@ -1909,7 +1938,7 @@ function draw(now){
     ctx.strokeStyle='#ff3b3bcc';ctx.lineWidth=Math.max(3,g*.18);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(...L[0]);ctx.lineTo(...L[L.length-1]);ctx.stroke()}
 }
 function loop(t){
-  const moving=!!G&&(anim.length>0||hintI>=0||G.gm==='jl'&&jlBusy()||mcBusy());
+  const moving=!!G&&(anim.length>0||hintI>=0||G.gm==='jl'&&(jlBusy()||jlBubOn())||mcBusy());
   if(dirty||moving||wasMoving){draw(t);dirty=false}
   wasMoving=moving;requestAnimationFrame(loop)
 }
@@ -1940,8 +1969,8 @@ cv.addEventListener('pointerdown',e=>{
 });
 $('lifeFull').addEventListener('click',()=>{if(G&&G.gm==='jl'){lifeView='full';lset('bg-jl-view2',lifeView);ui()}});
 $('lifeFocus').addEventListener('click',()=>{if(G&&G.gm==='jl'){lifeView='focus';lset('bg-jl-view2',lifeView);ui()}});
-$('lifeTap').addEventListener('click',()=>{jlAdv='tap';lset('bg-jl-adv',jlAdv);toast('タップで進める：できごとを読んでからタップで次へ');ui()});
-$('lifeAuto').addEventListener('click',()=>{jlAdv='auto';lset('bg-jl-adv',jlAdv);toast('オート：自動で進みます（ゆっくりめ）');ui()});
+$('lifeTap').addEventListener('click',()=>{jlAdv='tap';lset('bg-jl-adv2',jlAdv);toast('タップで進める：できごとを読んでからタップで次へ');ui()});
+$('lifeAuto').addEventListener('click',()=>{jlAdv='auto';lset('bg-jl-adv2',jlAdv);toast('オート：マップに吹き出しを出して、自動で進みます');ui()});
 $('hint').addEventListener('click',()=>{ac();if(!human()||G.mode!=='cpu'||hintPending||!ov.hidden)return;
   const b=$('hint'),match=G;hintPending=true;b.textContent='考え中…';ui();
   searchMove(match,2,i=>{hintPending=false;b.textContent='ヒント';if(i<0||!ov.hidden){ui();return}hintI=i;hintT=performance.now();
@@ -1950,7 +1979,7 @@ $('hint').addEventListener('click',()=>{ac();if(!human()||G.mode!=='cpu'||hintPe
     else if(isK(G.gm)){G.sel=i>>8;toast(G.gm==='sg'&&(i&1)?'光っている手がおすすめ！\n（成るのがおすすめ）':'光っている手がおすすめ！')}
     else toast('ここがおすすめ！');ui()});
 });
-$('ok').addEventListener('click',()=>{ac();if(G&&G.gm==='jl'){if(human()&&G.st.ph==='spin')play(0);else if(human()&&(G.st.ph==='duel'||G.st.ph==='job'&&G.st.pend&&G.st.pend.wheel))play(10);return}if(pend>=0&&human())play(pend)});
+$('ok').addEventListener('click',()=>{ac();if(G&&G.gm==='jl'){if(human()&&G.st.ph==='spin')play(0);else if(human()&&(G.st.ph==='duel'||G.st.ph==='order'||G.st.ph==='job'&&G.st.pend&&G.st.pend.wheel))play(10);return}if(pend>=0&&human())play(pend)});
 $('undo').addEventListener('click',()=>{ac();undo()});
 $('quit').addEventListener('click',()=>{ac();if(G)screen(G.over?'result':'quit')});
 $('menu').addEventListener('click',()=>{ac();if(G&&!G.over)screen('quit');else toTitle()});
