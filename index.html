@@ -253,6 +253,7 @@ body.jl.playing #ov[data-screen="jlch"] .b1,body.jl.playing #ov[data-screen="res
 body.jl.playing #ov[data-screen="jlch"] .b2,body.jl.playing #ov[data-screen="result"] .b2,body.jl.playing #ov[data-screen="jlmsg"] .b2{background:#2c524a;border-color:#8aab96;color:#f2e8cf;box-shadow:none}
 #lifeChoiceArt{width:110px;height:110px;border-radius:22px;background:radial-gradient(ellipse at 42% 32%,#678b73,#27463f);box-shadow:inset 0 0 0 1px #bba574,0 5px 20px #0f2829ac}
 #ov[data-screen="result"] .life-ranks{width:100%;max-width:440px;display:flex;flex-direction:column;gap:7px;text-align:left}
+.rank-sub{grid-column:1/-1;font-size:12px;line-height:1.5;color:#d8e6dc;white-space:pre-line;margin-top:-4px}
 .life-rank{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:10px;padding:11px 12px;border:1px solid #688a78;background:#21443e;border-radius:11px;color:#f6eddb}
 .life-rank.winner{background:linear-gradient(135deg,#547463,#3b5848);border-color:#ddbc73;box-shadow:0 3px 10px #132d2c}
 .life-rank .rank-num{background:#173b38;border:1px solid #789a83;color:#c6ded0;border-radius:8px;text-align:center;font-weight:900;font-size:18px;padding:6px 0}
@@ -767,15 +768,15 @@ function jlLand(s,p,info){const pl=s.pl[p],q=jlSq(s,pl.seg,pl.idx,pl.lane);info.
     case 'house':{const c=jlPerk(pl)==='house'?[15,40]:[30,80];s.ph='house';s.pend={opts:['小さい家を買う（'+c[0]+'万円）','大きい家を買う（'+c[1]+'万円）','買わない'],cost:c};break}
     case 'lotto':s.ph='lotto';s.pend={opts:['宝くじを買う（5万円）','買わない']};break;
     case 'pet':pl.money-=5;pl.pet++;info.log.push('ペットをむかえた −5万円');break;
-    case 'kid':{const v=jlPerk(pl)==='family'?10:5;pl.kids++;for(const o of others()){o.money-=v;pl.money+=v}info.log.push('家族がふえた！みんなから'+v+'万円ずつ'+(v>5?'（'+pl.job[0]+'の力）':''));break}
+    case 'kid':{const v=jlPerk(pl)==='family'?10:5,first=!pl.married;if(first)pl.married=1;else pl.kids++;for(const o of others()){o.money-=v;pl.money+=v}info.log.push((first?'結婚した！ おめでとう':'子どもが生まれた！ 子ども'+pl.kids+'人に')+'　みんなから'+v+'万円ずつお祝い'+(v>5?'（'+pl.job[0]+'の力）':''));break}
     case 'gift':{const v=jlPerk(pl)==='family'?6:3;for(const o of others()){o.money-=v;pl.money+=v}info.log.push('みんなから'+v+'万円ずつもらった'+(v>3?'（'+pl.job[0]+'の力）':''));break}
     case 'treat':for(const o of others()){o.money+=2;pl.money-=2}info.log.push('みんなに2万円ずつおごった');break;
     case 'tax':{const h=jlPerk(pl)==='tax';const v=pl.money>0?Math.ceil(pl.money/(h?20:10)):0;pl.money-=v;info.log.push('税金 −'+fmtYen(v)+(h?'（'+pl.job[0]+'なので半分）':''));break}
     case 'again':info.again=true;info.log.push('もう一度ルーレット！');break;
     case 'rest':pl.rest=1;info.log.push('1回休み');break;
-    case 'goal':{pl.done=true;s.fin.push(p);const bonus=[0,50,30,15,5,4,3,2,1][s.fin.length]||0;pl.money+=bonus;info.log.push(s.fin.length+'番目にゴール！ +'+fmtYen(bonus));
-      if(pl.house){const v=pl.house===1?jri(s,35,60):jri(s,60,200);pl.money+=v;info.log.push('家を売った +'+fmtYen(v))}
-      if(pl.pet||pl.kids){const v=(pl.pet+pl.kids)*10;pl.money+=v;info.log.push('家族とペットの思い出 +'+fmtYen(v))}break}
+    case 'goal':{pl.done=true;s.fin.push(p);const bonus=[0,50,30,15,5,4,3,2,1][s.fin.length]||0;pl.money+=bonus;info.log.push(s.fin.length+'番目にゴール！ +'+fmtYen(bonus));pl.fb={r:s.fin.length,g:bonus,h:0,f:0};
+      if(pl.house){const v=pl.house===1?jri(s,35,60):jri(s,60,200);pl.money+=v;pl.fb.h=v;info.log.push('家を売った +'+fmtYen(v))}
+      {const n=(pl.married?1:0)+(pl.kids||0)+(pl.pet||0);if(n){const v=n*10;pl.money+=v;pl.fb.f=v;info.log.push('家族とペットの思い出 +'+fmtYen(v)+'（'+[pl.married?'結婚':'',pl.kids?'子ども'+pl.kids+'人':'',pl.pet?'ペット'+pl.pet:''].filter(Boolean).join('・')+'）')}}break}
   }
   /* 対決：ほかの人がいるマスに止まったら、ルーレット勝負。勝った方がもらう */
   if(s.duel!==false&&q.t!=='start'&&q.t!=='goal'){let k=0;for(let j=1;j<=s.n;j++){if(j===p)continue;const o=s.pl[j];if(!o.done&&o.seg===pl.seg&&o.idx===pl.idx&&(s.segs[pl.seg].k!=='b'||o.lane===pl.lane)){k=j;break}}
@@ -1029,7 +1030,7 @@ function lifeActorPosition(S,data,k,now){
   }
   const n=lifeNode(data,s,pl.seg,pl.idx,pl.lane);return {x:n.x,y:n.y,node:n}
 }
-function lifeLayout(S){const n=S.st.n;const hud=n>4?90:(n>2?104:55),footer=52;return {x:3,y:hud,w:side-6,h:Math.max(80,CH-hud-footer-3),hud,footer}}
+function lifeLayout(S){const n=S.st.n;const hud=n>4?112:(n>2?128:66),footer=52;return {x:3,y:hud,w:side-6,h:Math.max(80,CH-hud-footer-3),hud,footer}}
 function lifeCamera(S,data,now,L){
   const a=S.jla,anim=a&&now-a.t0<jlAnimDur(S),bub=S.jlb&&now-S.jlb.t0<S.jlb.dur,k=anim?a.p:bub?S.jlb.p:S.turn,target=lifeActorPosition(S,data,k,now),base=Math.min(L.w/LIFE_W,L.h/LIFE_H);
   const z=lifeView==='focus'?Math.max(base*1.7,Math.min(L.w/370,L.h/400)):LIFE_ROWS>10?Math.min(L.w/LIFE_W,L.h/908):base; /* 長いコースの「全体」は横はばに合わせ、今の人を追いかける */
@@ -1038,13 +1039,13 @@ function lifeCamera(S,data,now,L){
   return {z,tx,ty,L}
 }
 function lifeHud(c,S,L,now){
-  const s=S.st,many=s.n>4,cols=many?4:2,rowH=many?42:48,w=(side-4-cols*4)/cols,nd=lifeNodes(S);
+  const s=S.st,many=s.n>4,cols=many?4:2,rowH=many?52:60,w=(side-4-cols*4)/cols,nd=lifeNodes(S);
   for(let k=1;k<=s.n;k++){let sq='';const on=Array.isArray(s.ord)?(s.ord.indexOf(k)+1)+'番 ':'';try{sq=s.pl[k].done?'GOAL':lifeActorPosition(S,nd,k,now).node.step+'マス'}catch(e){}
     const pl=s.pl[k],a=S.jla,elapsed=a?now-a.t0:Infinity,acting=a&&elapsed<jlAnimDur(S)?a.p:S.turn,active=k===acting&&!S.over,money=a&&elapsed<jlAnimDur(S)-780&&Array.isArray(a.beforeMoney)?a.beforeMoney[k]:pl.money;
     const x=4+(k-1)%cols*(w+4),y=4+Math.floor((k-1)/cols)*(rowH+2),col=JCOL[k];
     if(many){lifeRound(c,x,y+1,w,rowH-1,8,'#0d2528');lifeRound(c,x,y,w,rowH-3,8,lifeGrad(c,x,y,x+w,y+rowH,[[0,active?'#365c53':'#29443f'],[1,'#173433']]),active?'#e8c47d':'#58766a',active?1.5:.8);lifeRound(c,x+4,y+6,3,rowH-15,2,col);
       lifeText(c,(on||k+' ')+pl.name,x+11,y+11,9,active?'#fff1c4':'#dde7da',800,'left',w-44);lifeText(c,sq,x+w-5,y+11,9,'#f3d58c',900,'right',34);lifeText(c,fmtYen(money),x+11,y+26,12,money<0?'#ffb2a8':'#faf0d4',900,'left',w-14);
-      if(rowH>40)lifeText(c,pl.done?'完走':pl.cpu?(pl.ac?'通信待ち':'CPU'):pl.job?pl.job[0]:'',x+w-5,y+rowH-10,7,'#b8d1c4',700,'right',w-12);continue}
+      if(rowH>40)lifeText(c,pl.done?'完走':pl.cpu?(pl.ac?'通信待ち':'CPU'):pl.job?pl.job[0]:'',x+w-5,y+rowH-12,7,'#b8d1c4',700,'right',w*.4);lifeBadges(c,pl,x+9,y+rowH-13,14,w*.62);continue}
     lifeRound(c,x,y+1,w,rowH-1,9,'#0d2528');
     lifeRound(c,x,y,w,rowH-3,9,lifeGrad(c,x,y,x+w,y+rowH,[[0,active?'#365c53':'#29443f'],[1,'#173433']]),active?'#e8c47d':'#58766a',active?1.5:.8);
     lifeRound(c,x+5,y+7,4,rowH-17,2,col);
@@ -1052,10 +1053,13 @@ function lifeHud(c,S,L,now){
     const jf=JLIMG['j_'+jlJobIdx(pl)];
     lifeText(c,fmtYen(money),x+15,y+28,16,money<0?'#ffb2a8':'#faf0d4',900,'left',jf?w-50:w-22);
     const st=pl.done?'完走':pl.job?pl.job[0]:'職業未選択';
-    if(jf)c.drawImage(jf,x+w-33,y+15,27,27);
-    lifeText(c,st,jf?x+w-36:x+w-7,y+40,8,'#b8d1c4',700,'right',w-14);
+    if(jf)c.drawImage(jf,x+w-34,y+14,28,28);
+    lifeText(c,st,x+w-7,y+50,8,'#b8d1c4',700,'right',w*.4);lifeBadges(c,pl,x+14,y+47,17,w*.6);
   }
 }
+/* 最後の計算に効くもの（結婚・子ども・家・ペット）を小さなアイコンで */
+function lifeBadges(c,pl,x,y,sz,maxW){let cx=x;const F='"Noto Sans CJK JP","Hiragino Sans","Yu Gothic",sans-serif';const put=(key,emo,n)=>{if(cx-x+sz>maxW)return;const im=JLIMG[key];if(im)c.drawImage(im,cx,y-sz/2,sz,sz);else{c.font=(sz-2)+'px '+F;c.textAlign='left';c.textBaseline='middle';c.fillText(emo,cx,y)}cx+=sz;if(n>1){lifeText(c,'×'+n,cx,y,sz*.62,'#fff1c4',900,'left',22);cx+=sz*.9}cx+=2};
+  if(pl.married)put('','💍',1);if(pl.kids)put('t_kid','👶',pl.kids);if(pl.house)put('t_house','🏠',pl.house===2?0:1),pl.house===2&&lifeText(c,'大',cx-4,y+sz*.3,sz*.5,'#fff1c4',900,'right',12);if(pl.pet)put('t_pet','🐶',pl.pet)}
 function lifeFooter(c,S,L,now){
   const s=S.st,an=S.jla,active=an&&now-an.t0<jlAnimDur(S),label=S.lifeDetail;
   const y=CH-L.footer+2;
@@ -1158,7 +1162,7 @@ function lifeTap(S,px,py){
 PG.jl={name:'人生すごろく',multi:true,cn:['','1','2','3','4'],ic:['','st c1','st c2'],
   tips:['ルーレットで進んで、お金をふやそう','毎回マスの並びがかわる・2〜8人・ネット対戦もOK'],
   init(o){const seats=(o&&o.seats)||jlSeats||[{name:'あなた',cpu:false},{name:'CPU',cpu:true}];const s={actions:0,rs:(Math.random()*4294967296)|0,n:seats.length,pl:[null],ph:'order',pend:{opts:['ルーレットを回す'],r:{},tb:{}},ord:null,fin:[],spin:0,log:[],len:[1,2,3].includes(o&&o.len)?o.len:(typeof jlSet!=='undefined'&&[1,2,3].includes(jlSet.len)?jlSet.len:1),duel:o&&o.duel!==undefined?!!o.duel:(typeof jlSet==='undefined'||jlSet.duel!==false),jobm:o&&o.jobm?(o.jobm==='pick'?'pick':'roul'):(typeof jlSet!=='undefined'&&jlSet.jobm==='pick'?'pick':'roul')};
-    seats.forEach((st,k)=>s.pl.push({name:String(st.name||('プレイヤー'+(k+1))).slice(0,8),cpu:!!st.cpu,seg:0,idx:0,lane:0,laneAt:-1,money:50,job:null,house:0,pet:0,kids:0,done:false,rest:0}));
+    seats.forEach((st,k)=>s.pl.push({name:String(st.name||('プレイヤー'+(k+1))).slice(0,8),cpu:!!st.cpu,seg:0,idx:0,lane:0,laneAt:-1,money:50,job:null,house:0,pet:0,kids:0,married:0,done:false,rest:0}));
     s.segs=jlBoard(s);return s},
   clone(s){return JSON.parse(JSON.stringify(s))},
   legal(s,p){if(s.pl[p].done)return [];if(s.ph==='spin')return [0];return s.pend.opts.map((o,k)=>10+k)},
@@ -1218,7 +1222,7 @@ PG.jl={name:'人生すごろく',multi:true,cn:['','1','2','3','4'],ic:['','st c
   resultSub(S){const s=S.st,o=[];for(let k=1;k<=s.n;k++)o.push(k);o.sort((a,b)=>s.pl[b].money-s.pl[a].money);return o.map(k=>(1+o.filter(j=>s.pl[j].money>s.pl[k].money).length)+'位 '+s.pl[k].name+' '+fmtYen(s.pl[k].money)).join('\n')},
   rules(){return '<h3>あそび方</h3><p>順番にルーレットを回して、出た数だけ進みます。止まったマスのできごとで、お金がふえたりへったりします。全員がゴールしたとき、お金がいちばん多い人の勝ち。</p>'+
     '<p class="note">マスの並びやできごとは、毎回かわります。マスをタップすると、中身が見られます。「全体」はコース全体、「拡大・追尾」は現在のコマに注目する表示です。</p>'+
-    '<h3>大事なマス</h3><p>💼 職業：必ず止まって、ルーレットで仕事が決まります（はじめる前の画面で「候補3つから選ぶ」にすると、ルーレットで出た3つの候補から選べます）。仕事で給料と「とくいわざ」がかわります（給料が毎回かわる仕事もあります）<br>💴 給料日：止まったり通ったりすると給料がもらえます<br>🏠 家：必ず止まります。買った家は、ゴールで売れます（大きい家は高く売れることも）<br>🏁 ゴール：早くゴールした人ほどボーナス（1番50万円・2番30万円・3番15万円・4番5万円・5番以降も少し）</p>'+
+    '<h3>大事なマス</h3><p>💍 家族：1回目に止まると結婚、2回目からは子どもが生まれます。そのたびにみんなからお祝い（5万円ずつ）。ゴールのとき、結婚・子ども・ペットは1つにつき+10万円になります。上の名前の下に、結婚・子どもの人数・家・ペットがアイコンで出ます。</p><p>💼 職業：必ず止まって、ルーレットで仕事が決まります（はじめる前の画面で「候補3つから選ぶ」にすると、ルーレットで出た3つの候補から選べます）。仕事で給料と「とくいわざ」がかわります（給料が毎回かわる仕事もあります）<br>💴 給料日：止まったり通ったりすると給料がもらえます<br>🏠 家：必ず止まります。買った家は、ゴールで売れます（大きい家は高く売れることも）<br>🏁 ゴール：早くゴールした人ほどボーナス（1番50万円・2番30万円・3番15万円・4番5万円・5番以降も少し）</p>'+
     '<h3>そのほかのマス</h3><p>🎫 宝くじ（5万円・当たると40万円）　🔄 もう一度ルーレット　💤 1回休み　🧾 税金　🎁 みんなからもらう　🍰 みんなにおごる　🐶 ペット　👶 家族がふえる（ペットと家族は、ゴールで1つにつき10万円）</p>'+
     '<h3>分かれ道</h3><p>「安全な道」「のんびり道」は小さなできごと、「冒険の道」「チャレンジ道」は大きなできごと（大もうけも大損も）が多い道です。</p>'+
     '<h3>コースの長さと対決</h3><p>はじめる前に、コースの長さを「ふつう（48マス）」「ながい（96マス）」「とても長い（144マス）」から選べます。長いコースは森・谷・街・海のエリアをくり返し、2周目からはできごとの金額が大きくなります。「対決する」にすると、ほかの人がいるマスに止まったときに対決！ 止まった人、止まられた人の順に、それぞれルーレット（1〜10）を回します。大きい数を出した方が、相手から10万円（ながい20万円・とても長い30万円）もらえます。同じ数なら引き分けです。</p>'+
@@ -1676,7 +1680,10 @@ function screen(k,msg){
     m0.textContent=t;
     if(G.gm==='jl'){const s=G.st,order=Array.from({length:s.n},(_,i)=>i+1).sort((a,b)=>s.pl[b].money-s.pl[a].money);m0.textContent='旅の結果';m1.className='life-ranks';m1.textContent='';
       for(const k of order){const pl=s.pl[k],rank=1+order.filter(j=>s.pl[j].money>pl.money).length,r=document.createElement('div');r.className='life-rank'+(rank===1?' winner':'');
-        const num=document.createElement('span'),name=document.createElement('span'),money=document.createElement('span');num.className='rank-num';num.textContent=rank+'位';name.className='rank-name';name.textContent=pl.name;name.style.borderLeft='4px solid '+JCOL[k];name.style.paddingLeft='7px';money.className='rank-money';money.textContent=fmtYen(pl.money);r.append(num,name,money);m1.appendChild(r)}
+        const num=document.createElement('span'),name=document.createElement('span'),money=document.createElement('span');num.className='rank-num';num.textContent=rank+'位';name.className='rank-name';name.textContent=pl.name;name.style.borderLeft='4px solid '+JCOL[k];name.style.paddingLeft='7px';money.className='rank-money';money.textContent=fmtYen(pl.money);r.append(num,name,money);
+        const fb=pl.fb,parts=[];if(pl.job)parts.push(pl.job[0]);if(fb){parts.push('ゴール'+fb.r+'番 +'+fb.g+'万');if(fb.h)parts.push('家の売却 +'+fb.h+'万');if(fb.f)parts.push('家族・ペット +'+fb.f+'万')}
+        const fam=[pl.married?'💍結婚':'',pl.kids?'👶子ども'+pl.kids+'人':'',pl.house?'🏠'+(pl.house===2?'大きい家':'小さい家'):'',pl.pet?'🐶ペット'+pl.pet:''].filter(Boolean).join('　');
+        if(parts.length||fam){const sub=document.createElement('div');sub.className='rank-sub';sub.textContent=parts.join('／')+(fam?'\n'+fam:'');r.appendChild(sub)}m1.appendChild(r)}
     }else if(isP(G.gm))m1.textContent=PG[G.gm].resultSub(G);
     else if(G.gm==='rv'){const c=count();m1.textContent='黒 '+c[1]+' － 白 '+c[2]}
     else if(G.gm==='hs')m1.textContent=(G.why?G.why+'・':HSR[G.hr]+'・')+'取った駒　先手 '+G.cap[1]+'枚 － 後手 '+G.cap[2]+'枚';
